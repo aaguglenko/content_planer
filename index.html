@@ -1,1 +1,949 @@
 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Контент-штаб" />
+  <meta name="theme-color" content="#F7F6F2" />
+  <title>Контент-штаб — Твой блог по плану</title>
+  <style>
+    :root {
+      --bg: #F7F6F2;
+      --surface: #FFFFFF;
+      --surface-soft: #EFECE6;
+      --text: #1E1E1C;
+      --muted: #78766F;
+      --border: #E5E2DA;
+      --accent: #1E1E1C;
+      --accent-text: #FFFFFF;
+      --tag-reels: #FCE8E6;
+      --tag-reels-text: #A52A2A;
+      --tag-post: #E6F0FA;
+      --tag-post-text: #1B5E9E;
+      --tag-stories: #FEF3C7;
+      --tag-stories-text: #92400E;
+      --tag-tg: #E0F2FE;
+      --tag-tg-text: #0369A1;
+      --ok: #15803D;
+      --warn: #B45309;
+      --err: #B91C1C;
+      --radius: 16px;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 84px;
+    }
+
+    .container { max-width: 960px; margin: 0 auto; padding: 20px 16px; }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .brand-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    h1 { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.02em; }
+    .subtitle { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
+
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+    .dot.ok { background: var(--ok); }
+    .dot.syncing { background: var(--warn); animation: pulse 1s infinite; }
+    .dot.err { background: var(--err); }
+
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      background: var(--surface-soft);
+      padding: 6px;
+      border-radius: 14px;
+      margin-bottom: 22px;
+      overflow-x: auto;
+    }
+
+    .nav-btn {
+      flex: 1;
+      min-width: fit-content;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .tab-section { display: none; }
+    .tab-section.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .section-title { font-size: 18px; font-weight: 700; margin: 0; }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-danger { color: var(--err); border-color: #FECACA; background: #FEF2F2; }
+
+    input, select, textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 14px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); background: var(--surface); }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
+
+    .week-controls { display: flex; align-items: center; gap: 8px; }
+    .days-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
+
+    .day-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .day-card.today { border: 2px solid var(--accent); }
+
+    .day-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .day-name { font-weight: 700; font-size: 15px; }
+    .day-date { font-size: 12px; color: var(--muted); }
+
+    .plan-item { background: var(--bg); border-radius: 12px; padding: 10px; border: 1px solid var(--border); }
+    .plan-item-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; }
+
+    .badge { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; }
+    .b-reels { background: var(--tag-reels); color: var(--tag-reels-text); }
+    .b-post { background: var(--tag-post); color: var(--tag-post-text); }
+    .b-stories { background: var(--tag-stories); color: var(--tag-stories-text); }
+    .b-tg { background: var(--tag-tg); color: var(--tag-tg-text); }
+
+    .status-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .status-pill.done { background: #DCFCE7; color: var(--ok); border-color: #BBF7D0; }
+
+    .plan-title { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+    .plan-actions { display: flex; justify-content: flex-end; gap: 6px; }
+
+    .filter-bar { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .idea-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 10px;
+    }
+
+    .script-layout { display: grid; grid-template-columns: 260px 1fr; gap: 14px; }
+    @media (max-width: 720px) { .script-layout { grid-template-columns: 1fr; } }
+
+    .script-list-item {
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .script-list-item.active { border-color: var(--accent); background: var(--surface-soft); }
+
+    .stats-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .stat-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+    .stat-label { font-size: 12px; color: var(--muted); }
+    .stat-val { font-size: 22px; font-weight: 800; margin-top: 4px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 480px;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--accent);
+      color: var(--accent-text);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 200;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <div class="brand-kicker">КОНТЕНТ ШТАБ</div>
+        <h1>Контент-штаб</h1>
+        <p class="subtitle">Твой блог по плану, а не по настроению</p>
+      </div>
+      <div class="sync-badge" onclick="switchTab('more')" title="Настройки синхронизации">
+        <span class="dot" id="syncDot"></span>
+        <span id="syncLabel">Локально</span>
+      </div>
+    </header>
+
+    <nav class="nav-tabs">
+      <button class="nav-btn active" data-tab="week" onclick="switchTab('week')">Неделя</button>
+      <button class="nav-btn" data-tab="ideas" onclick="switchTab('ideas')">Идеи</button>
+      <button class="nav-btn" data-tab="scripts" onclick="switchTab('scripts')">Сценарии</button>
+      <button class="nav-btn" data-tab="metrics" onclick="switchTab('metrics')">Цифры</button>
+      <button class="nav-btn" data-tab="more" onclick="switchTab('more')">Ещё</button>
+    </nav>
+
+    <!-- НЕДЕЛЯ -->
+    <section id="tab-week" class="tab-section active">
+      <div class="section-head">
+        <div class="week-controls">
+          <button class="btn btn-sm" onclick="changeWeek(-1)">←</button>
+          <span class="section-title" id="weekRangeTitle">Текущая неделя</span>
+          <button class="btn btn-sm" onclick="changeWeek(1)">→</button>
+          <button class="btn btn-sm" onclick="resetWeek()">Сегодня</button>
+        </div>
+        <button class="btn btn-primary" onclick="openPlanModal()">+ Добавить единицу</button>
+      </div>
+      <div class="days-grid" id="daysGrid"></div>
+    </section>
+
+    <!-- ИДЕИ -->
+    <section id="tab-ideas" class="tab-section">
+      <div class="card">
+        <h3 class="section-title" style="margin-bottom: 12px;">Новая идея</h3>
+        <div class="form-grid">
+          <div>
+            <label>Заголовок / суть идеи</label>
+            <input type="text" id="ideaTitleInput" placeholder="Например: 3 ошибки в оформлении шапки" />
+          </div>
+          <div>
+            <label>Рубрика / формат</label>
+            <select id="ideaTagInput">
+              <option value="reels">Reels / Видео</option>
+              <option value="post">Пост / Карусель</option>
+              <option value="stories">Сторис / Прогрев</option>
+              <option value="tg">Telegram-пост</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-bottom: 12px;">
+          <label>Заметки и тезисы</label>
+          <textarea id="ideaNoteInput" rows="2" placeholder="Ключевые мысли, референсы..."></textarea>
+        </div>
+        <button class="btn btn-primary" onclick="addIdea()">Сохранить идею</button>
+      </div>
+
+      <div class="filter-bar">
+        <button class="btn btn-sm" onclick="setIdeaFilter('all')">Все</button>
+        <button class="btn btn-sm" onclick="setIdeaFilter('reels')">Reels</button>
+        <button class="btn btn-sm" onclick="setIdeaFilter('post')">Посты</button>
+        <button class="btn btn-sm" onclick="setIdeaFilter('stories')">Сторис</button>
+        <button class="btn btn-sm" onclick="setIdeaFilter('tg')">Telegram</button>
+      </div>
+
+      <div id="ideasList"></div>
+    </section>
+
+    <!-- СЦЕНАРИИ -->
+    <section id="tab-scripts" class="tab-section">
+      <div class="section-head">
+        <h2 class="section-title">Сценарии и прогревы</h2>
+        <button class="btn btn-primary" onclick="createScript()">+ Новый сценарий</button>
+      </div>
+      <div class="script-layout">
+        <div id="scriptsList"></div>
+        <div class="card" id="scriptEditorCard">
+          <div id="scriptEditorEmpty" style="color: var(--muted); padding: 24px 0; text-align: center;">
+            Выберите сценарий слева или создайте новый
+          </div>
+          <div id="scriptEditorFields" style="display: none;">
+            <div class="form-grid">
+              <div>
+                <label>Название сценария</label>
+                <input type="text" id="scTitle" oninput="updateActiveScript()" />
+              </div>
+              <div>
+                <label>Формат</label>
+                <select id="scFormat" onchange="updateActiveScript()">
+                  <option value="reels">Reels / Видео</option>
+                  <option value="post">Пост / Карусель</option>
+                  <option value="stories">Сторис / Прогрев</option>
+                  <option value="tg">Telegram</option>
+                </select>
+              </div>
+            </div>
+            <div style="margin-bottom: 12px;">
+              <label>Хук (первые 3 секунды / заголовок)</label>
+              <textarea id="scHook" rows="2" oninput="updateActiveScript()" placeholder="Цепляющая фраза..."></textarea>
+            </div>
+            <div style="margin-bottom: 12px;">
+              <label>Основная часть / раскадровка</label>
+              <textarea id="scBody" rows="6" oninput="updateActiveScript()" placeholder="Сюжет, тезисы, кадры..."></textarea>
+            </div>
+            <div style="margin-bottom: 14px;">
+              <label>Призыв к действию (CTA)</label>
+              <input type="text" id="scCta" oninput="updateActiveScript()" placeholder="Напиши слово в директ / сохрани..." />
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button class="btn" onclick="copyScriptText()">Скопировать текст</button>
+              <button class="btn btn-danger" onclick="deleteActiveScript()">Удалить</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ЦИФРЫ -->
+    <section id="tab-metrics" class="tab-section">
+      <div class="stats-summary">
+        <div class="stat-box">
+          <div class="stat-label">Подписчики (последний замер)</div>
+          <div class="stat-val" id="statFollowers">—</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Средний охват</div>
+          <div class="stat-val" id="statReach">—</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Всего заявок / продаж</div>
+          <div class="stat-val" id="statLeads">0</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="section-title" style="margin-bottom: 12px;">Записать показатели</h3>
+        <div class="form-grid">
+          <div>
+            <label>Дата</label>
+            <input type="date" id="mDate" />
+          </div>
+          <div>
+            <label>Подписчики</label>
+            <input type="number" id="mFollowers" placeholder="1250" />
+          </div>
+          <div>
+            <label>Охваты (сторис / пост)</label>
+            <input type="number" id="mReach" placeholder="430" />
+          </div>
+          <div>
+            <label>Заявки / целевые действия</label>
+            <input type="number" id="mLeads" placeholder="3" />
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="addMetric()">Добавить замер</button>
+      </div>
+
+      <div class="card" style="overflow-x: auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Дата</th>
+              <th>Подписчики</th>
+              <th>Охваты</th>
+              <th>Заявки</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="metricsTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ЕЩЁ -->
+    <section id="tab-more" class="tab-section">
+      <div class="card">
+        <h3 class="section-title" style="margin-bottom: 8px;">Облачная синхронизация (Supabase)</h3>
+        <p style="font-size: 13px; color: var(--muted); margin-top: 0;">
+          Введите одинаковый код синхронизации на телефоне и компьютере. Все изменения сохраняются автоматически.
+        </p>
+        <div class="form-grid" style="align-items: end;">
+          <div>
+            <label>Код синхронизации</label>
+            <input type="text" id="syncCodeInput" placeholder="Например: Gaa@2016" />
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button class="btn btn-primary" onclick="saveSyncCode()">Подключить код</button>
+          </div>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px;">
+          <button class="btn" onclick="pullFromCloud(true)">↓ Загрузить из облака</button>
+          <button class="btn" onclick="pushToCloud(true)">↑ Отправить в облако</button>
+          <button class="btn" onclick="testCloudConnection()">Проверить связь</button>
+        </div>
+        <div id="cloudDiag" style="font-size: 12px; color: var(--muted); margin-top: 10px;"></div>
+      </div>
+
+      <div class="card">
+        <h3 class="section-title" style="margin-bottom: 8px;">Резервное копирование (JSON)</h3>
+        <p style="font-size: 13px; color: var(--muted); margin-top: 0;">
+          Сохраните локальную копию всех планов, идей, сценариев и цифр в файл или восстановите их.
+        </p>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+          <button class="btn" onclick="exportJson()">Скачать резервную копию (.json)</button>
+          <label class="btn" style="margin: 0;">
+            Восстановить из файла
+            <input type="file" accept=".json" onchange="importJson(event)" style="display: none;" />
+          </label>
+        </div>
+      </div>
+    </section>
+  </div>
+
+   <!-- МОДАЛЬНОЕ ОКНО ПЛАНА -->
+  <div class="modal-backdrop" id="planModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="section-title">Запланировать контент</h3>
+        <button class="btn btn-sm" onclick="closePlanModal()">✕</button>
+      </div>
+      <div style="margin-bottom: 12px;">
+        <label>Дата публикации</label>
+        <input type="date" id="pDate" />
+      </div>
+      <div style="margin-bottom: 12px;">
+        <label>Формат</label>
+        <select id="pFormat">
+          <option value="reels">Reels / Видео</option>
+          <option value="post">Пост / Карусель</option>
+          <option value="stories">Сторис / Прогрев</option>
+          <option value="tg">Telegram</option>
+        </select>
+      </div>
+      <div style="margin-bottom: 14px;">
+        <label>Тема / заголовок</label>
+        <input type="text" id="pTitle" placeholder="О чём эта публикация?" />
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 8px;">
+        <button class="btn" onclick="closePlanModal()">Отмена</button>
+        <button class="btn btn-primary" onclick="savePlanItem()">Добавить</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script>
+    const SUPABASE_URL = 'https://supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_1t5JNEtZ7JuohIaGxdHLqQ_68nsylPT';
+    const STORAGE_KEY = 'content_hq_state_v1';
+    const SYNC_CODE_KEY = 'content_hq_sync_code';
+
+    let state = { plans: [], ideas: [], scripts: [], metrics: [], updatedAt: 0 };
+    let weekOffset = 0;
+    let ideaFilter = 'all';
+    let activeScriptId = null;
+    let pushTimer = null;
+
+    const FORMAT_LABELS = {
+      reels: { text: 'Reels', cls: 'b-reels' },
+      post: { text: 'Пост', cls: 'b-post' },
+      stories: { text: 'Сторис', cls: 'b-stories' },
+      tg: { text: 'Telegram', cls: 'b-tg' }
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    function setSyncStatus(status, text) {
+      document.getElementById('syncDot').className = 'dot ' + (status || '');
+      document.getElementById('syncLabel').textContent = text;
+    }
+
+    function loadLocal() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          state = { plans: p.plans || [], ideas: p.ideas || [], scripts: p.scripts || [], metrics: p.metrics || [], updatedAt: p.updatedAt || 0 };
+        }
+      } catch (e) { console.error(e); }
+      const savedCode = localStorage.getItem(SYNC_CODE_KEY) || '';
+      document.getElementById('syncCodeInput').value = savedCode;
+      setSyncStatus(savedCode ? 'ok' : '', savedCode ? 'Код: ' + savedCode : 'Локально');
+    }
+
+    function saveState(skipCloud = false) {
+      state.updatedAt = Date.now();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+      if (!skipCloud && localStorage.getItem(SYNC_CODE_KEY)) {
+        clearTimeout(pushTimer);
+        setSyncStatus('syncing', 'Сохранение...');
+        pushTimer = setTimeout(() => pushToCloud(false), 800);
+      }
+    }
+
+    async function pushToCloud(manual = false) {
+      const code = (localStorage.getItem(SYNC_CODE_KEY) || '').trim();
+      if (!code) { if (manual) showToast('Сначала укажите код синхронизации'); return; }
+      setSyncStatus('syncing', 'Отправка...');
+      try {
+        const res = await fetch(SUPABASE_URL, {
+          method: 'POST',
+          headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+          body: JSON.stringify({ sync_code: code, data: state, updated_at: new Date().toISOString() })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        setSyncStatus('ok', 'Синхронизировано');
+        if (manual) showToast('Данные отправлены в облако');
+      } catch (err) {
+        setSyncStatus('err', 'Офлайн (локально)');
+        if (manual) showToast('Нет связи с облаком, сохранено локально');
+      }
+    }
+
+    async function pullFromCloud(manual = false) {
+      const code = (localStorage.getItem(SYNC_CODE_KEY) || '').trim();
+      if (!code) { if (manual) showToast('Сначала укажите код синхронизации'); return; }
+      setSyncStatus('syncing', 'Загрузка...');
+      try {
+        const res = await fetch(`${SUPABASE_URL}?sync_code=eq.${encodeURIComponent(code)}&select=data`, {
+          method: 'GET',
+          headers: { 'apikey': SUPABASE_KEY, 'Accept': 'application/json' }
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const rows = await res.json();
+        if (rows && rows.length > 0 && rows[0].data) {
+          const remote = rows[0].data;
+          if (manual || (remote.updatedAt || 0) >= (state.updatedAt || 0)) {
+            state = { plans: remote.plans || [], ideas: remote.ideas || [], scripts: remote.scripts || [], metrics: remote.metrics || [], updatedAt: remote.updatedAt || Date.now() };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            renderAll();
+            if (manual) showToast('Данные загружены из облака');
+          }
+        } else if (manual) {
+          showToast('В облаке пусто — отправляем ваши данные');
+          await pushToCloud(false);
+        }
+        setSyncStatus('ok', 'Синхронизировано');
+      } catch (err) {
+        setSyncStatus('err', 'Офлайн (локально)');
+        if (manual) showToast('Ошибка загрузки: работаем локально');
+      }
+    }
+
+    async function testCloudConnection() {
+      const diag = document.getElementById('cloudDiag');
+      diag.textContent = 'Проверка соединения...';
+      try {
+        const res = await fetch(`${SUPABASE_URL}?limit=1`, { method: 'GET', headers: { 'apikey': SUPABASE_KEY } });
+        if (res.ok) {
+          diag.textContent = 'Соединение успешно (HTTP ' + res.status + '). Таблица content_hq доступна.';
+          diag.style.color = 'var(--ok)';
+        } else {
+          diag.textContent = 'Ошибка HTTP ' + res.status + '. Проверьте таблицу content_hq.';
+          diag.style.color = 'var(--err)';
+        }
+      } catch (e) {
+        diag.textContent = 'Сеть недоступна или запрос заблокирован браузером/VPN.';
+        diag.style.color = 'var(--err)';
+      }
+    }
+
+    function saveSyncCode() {
+      const val = document.getElementById('syncCodeInput').value.trim();
+      if (!val) {
+        localStorage.removeItem(SYNC_CODE_KEY);
+        setSyncStatus('', 'Локально');
+        showToast('Синхронизация отключена');
+        return;
+      }
+      localStorage.setItem(SYNC_CODE_KEY, val);
+      showToast('Код сохранён, проверяем облако...');
+      pullFromCloud(true);
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + tabName).classList.add('active');
+      document.querySelector(`.nav-btn[data-tab="${tabName}"]`).classList.add('active');
+    }
+
+    function getWeekDates(offset = 0) {
+      const now = new Date();
+      const day = now.getDay();
+      const diff = (day === 0 ? -6 : 1 - day) + offset * 7;
+      const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diff);
+      return Array.from({ length: 7 }, (_, i) => new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i));
+    }
+
+    function toIsoDate(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function changeWeek(delta) { weekOffset += delta; renderWeek(); }
+    function resetWeek() { weekOffset = 0; renderWeek(); }
+
+    function renderWeek() {
+      const dates = getWeekDates(weekOffset);
+      const dayNames = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота', 'Воскресенье'];
+      const todayIso = toIsoDate(new Date());
+      const fmtShort = d => d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
+      document.getElementById('weekRangeTitle').textContent = `${fmtShort(dates[0])} — ${fmtShort(dates[6])}`;
+
+      const grid = document.getElementById('daysGrid');
+      grid.innerHTML = '';
+      dates.forEach((dateObj, idx) => {
+        const iso = toIsoDate(dateObj);
+        const dayPlans = state.plans.filter(p => p.date === iso);
+        const card = document.createElement('div');
+        card.className = 'day-card' + (iso === todayIso ? ' today' : '');
+        const itemsHtml = dayPlans.length ? dayPlans.map(item => {
+          const fmt = FORMAT_LABELS[item.format] || FORMAT_LABELS.post;
+          return `<div class="plan-item"><div class="plan-item-top"><span class="badge ${fmt.cls}">${fmt.text}</span><span class="status-pill ${item.done ? 'done' : ''}" onclick="togglePlanDone('${item.id}')">${item.done ? '✓ Вышло' : 'В работе'}</span></div><div class="plan-title">${escapeHtml(item.title)}</div><div class="plan-actions"><button class="btn btn-sm" onclick="deletePlanItem('${item.id}')">Удалить</button></div></div>`;
+        }).join('') : `<div style="font-size: 12px; color: var(--muted); padding: 8px 0;">Нет публикаций</div>`;
+
+        card.innerHTML = `<div class="day-header"><div><div class="day-name">${dayNames[idx]}</div><div class="day-date">${dateObj.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}</div></div><button class="btn btn-sm" onclick="openPlanModal('${iso}')">+</button></div>${itemsHtml}`;
+        grid.appendChild(card);
+      });
+    }
+
+    function openPlanModal(dateIso = '', title = '', format = 'reels') {
+      document.getElementById('pDate').value = dateIso || toIsoDate(new Date());
+      document.getElementById('pTitle').value = title;
+      document.getElementById('pFormat').value = format;
+      document.getElementById('planModal').classList.add('open');
+    }
+    function closePlanModal() { document.getElementById('planModal').classList.remove('open'); }
+    function savePlanItem() {
+      const date = document.getElementById('pDate').value;
+      const format = document.getElementById('pFormat').value;
+      const title = document.getElementById('pTitle').value.trim();
+      if (!date || !title) { showToast('Заполните дату и тему'); return; }
+      state.plans.push({ id: 'p_' + Date.now(), date, format, title, done: false });
+      closePlanModal();
+      saveState();
+      showToast('Добавлено в план');
+    }
+    function togglePlanDone(id) { const item = state.plans.find(p => p.id === id); if (item) { item.done = !item.done; saveState(); } }
+    function deletePlanItem(id) { state.plans = state.plans.filter(p => p.id !== id); saveState(); }
+    // ИДЕИ
+    function addIdea() {
+      const title = document.getElementById('ideaTitleInput').value.trim();
+      const format = document.getElementById('ideaTagInput').value;
+      const note = document.getElementById('ideaNoteInput').value.trim();
+      if (!title) { showToast('Введите заголовок идеи'); return; }
+      state.ideas.unshift({ id: 'i_' + Date.now(), title, format, note });
+      document.getElementById('ideaTitleInput').value = '';
+      document.getElementById('ideaNoteInput').value = '';
+      saveState();
+      showToast('Идея сохранена');
+    }
+
+    function setIdeaFilter(f) { ideaFilter = f; renderIdeas(); }
+
+    function moveIdeaToWeek(id) {
+      const idea = state.ideas.find(i => i.id === id);
+      if (!idea) return;
+      switchTab('week');
+      openPlanModal(toIsoDate(new Date()), idea.title, idea.format);
+    }
+
+    function deleteIdea(id) {
+      state.ideas = state.ideas.filter(i => i.id !== id);
+      saveState();
+    }
+
+    function renderIdeas() {
+      const list = document.getElementById('ideasList');
+      const filtered = ideaFilter === 'all' ? state.ideas : state.ideas.filter(i => i.format === ideaFilter);
+      if (!filtered.length) {
+        list.innerHTML = `<div class="card" style="color: var(--muted); text-align: center;">Пока нет идей в этой категории</div>`;
+        return;
+      }
+      list.innerHTML = filtered.map(idea => {
+        const fmt = FORMAT_LABELS[idea.format] || FORMAT_LABELS.post;
+        return `
+          <div class="idea-item">
+            <div style="flex: 1;">
+              <span class="badge ${fmt.cls}">${fmt.text}</span>
+              <div style="font-weight: 700; font-size: 15px; margin-top: 6px;">${escapeHtml(idea.title)}</div>
+              ${idea.note ? `<div style="font-size: 13px; color: var(--muted); margin-top: 4px;">${escapeHtml(idea.note)}</div>` : ''}
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+              <button class="btn btn-sm btn-primary" onclick="moveIdeaToWeek('${idea.id}')">В неделю</button>
+              <button class="btn btn-sm" onclick="deleteIdea('${idea.id}')">Удалить</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // СЦЕНАРИИ
+    function createScript() {
+      const id = 's_' + Date.now();
+      state.scripts.unshift({ id, title: 'Новый сценарий', format: 'reels', hook: '', body: '', cta: '' });
+      activeScriptId = id;
+      saveState();
+    }
+
+    function selectScript(id) { activeScriptId = id; renderScripts(); }
+
+    function updateActiveScript() {
+      const sc = state.scripts.find(s => s.id === activeScriptId);
+      if (!sc) return;
+      sc.title = document.getElementById('scTitle').value;
+      sc.format = document.getElementById('scFormat').value;
+      sc.hook = document.getElementById('scHook').value;
+      sc.body = document.getElementById('scBody').value;
+      sc.cta = document.getElementById('scCta').value;
+      saveState();
+    }
+
+    function deleteActiveScript() {
+      state.scripts = state.scripts.filter(s => s.id !== activeScriptId);
+      activeScriptId = state.scripts[0] ? state.scripts[0].id : null;
+      saveState();
+    }
+
+    function copyScriptText() {
+      const sc = state.scripts.find(s => s.id === activeScriptId);
+      if (!sc) return;
+      const fullText = `${sc.title}\n\nХУК:\n${sc.hook}\n\nСЦЕНАРИЙ:\n${sc.body}\n\nCTA:\n${sc.cta}`;
+      navigator.clipboard.writeText(fullText).then(() => showToast('Сценарий скопирован'));
+    }
+
+    function renderScripts() {
+      const list = document.getElementById('scriptsList');
+      list.innerHTML = state.scripts.length ? state.scripts.map(sc => {
+        const fmt = FORMAT_LABELS[sc.format] || FORMAT_LABELS.reels;
+        return `<div class="script-list-item ${sc.id === activeScriptId ? 'active' : ''}" onclick="selectScript('${sc.id}')"><span class="badge ${fmt.cls}">${fmt.text}</span><div style="font-weight: 700; font-size: 14px; margin-top: 6px;">${escapeHtml(sc.title || 'Без названия')}</div></div>`;
+      }).join('') : `<div class="card" style="font-size: 13px; color: var(--muted);">Список сценариев пуст</div>`;
+
+      const active = state.scripts.find(s => s.id === activeScriptId);
+      document.getElementById('scriptEditorEmpty').style.display = active ? 'none' : 'block';
+      document.getElementById('scriptEditorFields').style.display = active ? 'block' : 'none';
+      if (active) {
+        if (document.activeElement.id !== 'scTitle') document.getElementById('scTitle').value = active.title;
+        if (document.activeElement.id !== 'scFormat') document.getElementById('scFormat').value = active.format;
+        if (document.activeElement.id !== 'scHook') document.getElementById('scHook').value = active.hook;
+        if (document.activeElement.id !== 'scBody') document.getElementById('scBody').value = active.body;
+        if (document.activeElement.id !== 'scCta') document.getElementById('scCta').value = active.cta;
+      }
+    }
+
+    // ЦИФРЫ
+    function addMetric() {
+      const date = document.getElementById('mDate').value || toIsoDate(new Date());
+      const followers = Number(document.getElementById('mFollowers').value) || 0;
+      const reach = Number(document.getElementById('mReach').value) || 0;
+      const leads = Number(document.getElementById('mLeads').value) || 0;
+      state.metrics.unshift({ id: 'm_' + Date.now(), date, followers, reach, leads });
+      state.metrics.sort((a, b) => b.date.localeCompare(a.date));
+      document.getElementById('mFollowers').value = '';
+      document.getElementById('mReach').value = '';
+      document.getElementById('mLeads').value = '';
+      saveState();
+      showToast('Показатели записаны');
+    }
+
+    function deleteMetric(id) { state.metrics = state.metrics.filter(m => m.id !== id); saveState(); }
+
+    function renderMetrics() {
+      const tbody = document.getElementById('metricsTableBody');
+      if (!state.metrics.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="color: var(--muted); text-align: center;">Замеров пока нет</td></tr>`;
+        document.getElementById('statFollowers').textContent = '—';
+        document.getElementById('statReach').textContent = '—';
+        document.getElementById('statLeads').textContent = '0';
+        return;
+      }
+      document.getElementById('statFollowers').textContent = state.metrics[0].followers.toLocaleString('ru-RU');
+      const avgReach = Math.round(state.metrics.reduce((s, m) => s + m.reach, 0) / state.metrics.length);
+      document.getElementById('statReach').textContent = avgReach.toLocaleString('ru-RU');
+      document.getElementById('statLeads').textContent = state.metrics.reduce((s, m) => s + m.leads, 0).toLocaleString('ru-RU');
+
+      tbody.innerHTML = state.metrics.map(m => `
+        <tr>
+          <td>${m.date}</td>
+          <td>${m.followers.toLocaleString('ru-RU')}</td>
+          <td>${m.reach.toLocaleString('ru-RU')}</td>
+          <td>${m.leads}</td>
+          <td><button class="btn btn-sm" onclick="deleteMetric('${m.id}')">✕</button></td>
+        </tr>
+      `).join('');
+    }
+
+    // РЕЗЕРВНОЕ КОПИРОВАНИЕ JSON
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `content-hq-backup-${toIsoDate(new Date())}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importJson(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const p = JSON.parse(e.target.result);
+          state = { plans: p.plans || [], ideas: p.ideas || [], scripts: p.scripts || [], metrics: p.metrics || [], updatedAt: Date.now() };
+          saveState();
+          showToast('Резервная копия восстановлена');
+        } catch (err) {
+          showToast('Ошибка чтения JSON-файла');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function renderAll() {
+      renderWeek();
+      renderIdeas();
+      renderScripts();
+      renderMetrics();
+    }
+
+    // ЗАПУСК ПРИЛОЖЕНИЯ
+    document.getElementById('mDate').value = toIsoDate(new Date());
+    loadLocal();
+    renderAll();
+    if (localStorage.getItem(SYNC_CODE_KEY)) {
+      pullFromCloud(false);
+    }
+  </script>
+</body>
+</html>
