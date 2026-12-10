@@ -315,6 +315,36 @@
     .plan-title { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
     .plan-actions { display: flex; justify-content: flex-end; gap: 6px; }
 
+    .progress-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .progress-track {
+      height: 9px;
+      background: var(--surface-soft);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent-grad);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
     .month-weekdays {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
@@ -479,6 +509,7 @@
         <button class="btn btn-primary" onclick="openPlanModal()">+ Добавить единицу</button>
       </div>
       <div class="filter-bar" id="weekFilterBar"></div>
+      <div class="progress-card" id="weekProgressBox"></div>
       <div class="days-grid" id="daysGrid"></div>
     </section>
 
@@ -493,6 +524,7 @@
         <button class="btn btn-primary" onclick="openPlanModal()">+ Добавить единицу</button>
       </div>
       <div class="filter-bar" id="monthFilterBar"></div>
+      <div class="progress-card" id="monthProgressBox"></div>
       <div class="month-weekdays">
         <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div>
       </div>
@@ -897,6 +929,25 @@
       }).join('');
     }
 
+    function renderProgressBar(containerId, itemsList, periodLabel) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      const filtered = planFilter === 'all' ? itemsList : itemsList.filter(p => p.format === planFilter);
+      const total = filtered.length;
+      const done = filtered.filter(p => p.done).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+
+      box.innerHTML = `
+        <div class="progress-top">
+          <span>Прогресс ${periodLabel}: <strong>${done} из ${total}</strong></span>
+          <span style="color: var(--accent); font-weight: 800;">${pct}%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" style="width: ${pct}%;"></div>
+        </div>
+      `;
+    }
+
     function getWeekDates(offset = 0) {
       const now = new Date();
       const day = now.getDay();
@@ -922,6 +973,7 @@
       const weekIsoSet = new Set(dates.map(toIsoDate));
       const weekAllPlans = state.plans.filter(p => weekIsoSet.has(p.date));
       renderFilterBar('weekFilterBar', weekAllPlans);
+      renderProgressBar('weekProgressBox', weekAllPlans, 'недели');
 
       const grid = document.getElementById('daysGrid');
       grid.innerHTML = '';
@@ -962,6 +1014,7 @@
       const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}-`;
       const monthAllPlans = state.plans.filter(p => p.date.startsWith(monthPrefix));
       renderFilterBar('monthFilterBar', monthAllPlans);
+      renderProgressBar('monthProgressBox', monthAllPlans, 'месяца');
 
       const firstDay = new Date(year, month, 1).getDay();
       const startOffset = firstDay === 0 ? 6 : firstDay - 1;
