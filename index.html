@@ -290,7 +290,7 @@
       transition: border-color 0.15s;
     }
     .plan-item:hover { border-color: var(--accent); }
-    .plan-item-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; }
+    .plan-item-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; flex-wrap: wrap; }
 
     .badge { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 8px; }
     .b-reels { background: var(--tag-reels); color: var(--tag-reels-text); }
@@ -300,6 +300,29 @@
     .b-max { background: #E0E7FF; color: #3730A3; }
     .b-vk { background: #DBEAFE; color: #1D4ED8; }
     .b-dzen { background: #F3F4F6; color: #1F2937; }
+
+    .channel-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 6px;
+      display: inline-block;
+    }
+
+    .channel-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg);
+      margin-bottom: 8px;
+    }
 
     .status-pill {
       font-size: 11px;
@@ -387,7 +410,7 @@
       .m-pill { font-size: 9px; padding: 1px 4px; }
     }
 
-    .filter-bar { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .filter-bar { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
     .idea-item {
       display: flex;
       justify-content: space-between;
@@ -509,6 +532,7 @@
         <button class="btn btn-primary" onclick="openPlanModal()">+ Добавить единицу</button>
       </div>
       <div class="filter-bar" id="weekFilterBar"></div>
+      <div class="filter-bar" id="weekChannelFilterBar"></div>
       <div class="progress-card" id="weekProgressBox"></div>
       <div class="days-grid" id="daysGrid"></div>
     </section>
@@ -524,6 +548,7 @@
         <button class="btn btn-primary" onclick="openPlanModal()">+ Добавить единицу</button>
       </div>
       <div class="filter-bar" id="monthFilterBar"></div>
+      <div class="filter-bar" id="monthChannelFilterBar"></div>
       <div class="progress-card" id="monthProgressBox"></div>
       <div class="month-weekdays">
         <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div>
@@ -551,6 +576,10 @@
               <option value="dzen">Дзен</option>
             </select>
           </div>
+        </div>
+        <div style="margin-bottom: 12px;">
+          <label>Конкретный канал / сообщество (необязательно)</label>
+          <select id="ideaChannelInput"></select>
         </div>
         <div style="margin-bottom: 12px;">
           <label>Заметки и тезисы</label>
@@ -601,6 +630,10 @@
                   <option value="dzen">Дзен</option>
                 </select>
               </div>
+            </div>
+            <div style="margin-bottom: 12px;">
+              <label>Конкретный канал / сообщество (необязательно)</label>
+              <select id="scChannel" onchange="updateActiveScript()"></select>
             </div>
             <div style="margin-bottom: 12px;">
               <label>Хук (первые 3 секунды / заголовок)</label>
@@ -680,6 +713,33 @@
 
     <section id="tab-more" class="tab-section">
       <div class="card">
+        <h3 class="section-title" style="margin-bottom: 8px;">Мои каналы и сообщества</h3>
+        <p style="font-size: 13px; color: var(--muted); margin-top: 0;">
+          Добавьте ваши реальные каналы в Telegram, группы ВКонтакте, Дзен или аккаунты, чтобы выбирать их в плане и фильтровать расписание.
+        </p>
+        <div class="form-grid">
+          <div>
+            <label>Площадка</label>
+            <select id="newChPlatform">
+              <option value="tg">Telegram</option>
+              <option value="vk">ВКонтакте</option>
+              <option value="dzen">Дзен</option>
+              <option value="reels">Reels / Видео</option>
+              <option value="post">Пост / Карусель</option>
+              <option value="stories">Сторис</option>
+              <option value="max">Max</option>
+            </select>
+          </div>
+          <div>
+            <label>Название канала / группы</label>
+            <input type="text" id="newChName" placeholder="Например: ТГ Личный или ВК Студия" />
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="addChannel()">+ Добавить канал в справочник</button>
+        <div id="channelsList" style="margin-top: 14px;"></div>
+      </div>
+
+      <div class="card">
         <h3 class="section-title" style="margin-bottom: 8px;">Облачная синхронизация (Supabase)</h3>
         <p style="font-size: 13px; color: var(--muted); margin-top: 0;">
           Введите одинаковый код синхронизации на телефоне и компьютере. Все изменения сохраняются автоматически.
@@ -740,6 +800,10 @@
           <option value="dzen">Дзен</option>
         </select>
       </div>
+      <div style="margin-bottom: 12px;">
+        <label>Конкретный канал / сообщество (необязательно)</label>
+        <select id="pChannel"></select>
+      </div>
       <div style="margin-bottom: 14px;">
         <label>Тема / заголовок</label>
         <input type="text" id="pTitle" placeholder="О чём эта публикация?" />
@@ -763,10 +827,11 @@
       'Authorization': 'Bearer ' + SUPABASE_KEY
     };
 
-    let state = { plans: [], ideas: [], scripts: [], metrics: [], updatedAt: 0 };
+    let state = { plans: [], ideas: [], scripts: [], metrics: [], channels: [], updatedAt: 0 };
     let weekOffset = 0;
     let monthOffset = 0;
     let planFilter = 'all';
+    let channelFilter = 'all';
     let ideaFilter = 'all';
     let activeScriptId = null;
     let editingPlanId = null;
@@ -806,7 +871,14 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const p = JSON.parse(raw);
-          state = { plans: p.plans || [], ideas: p.ideas || [], scripts: p.scripts || [], metrics: p.metrics || [], updatedAt: p.updatedAt || 0 };
+          state = {
+            plans: p.plans || [],
+            ideas: p.ideas || [],
+            scripts: p.scripts || [],
+            metrics: p.metrics || [],
+            channels: p.channels || [],
+            updatedAt: p.updatedAt || 0
+          };
         }
       } catch (e) { console.error(e); }
       const savedCode = localStorage.getItem(SYNC_CODE_KEY) || '';
@@ -858,7 +930,14 @@
         if (rows && rows.length > 0 && rows[0].data) {
           const remote = rows[0].data;
           if (manual || (remote.updatedAt || 0) >= (state.updatedAt || 0)) {
-            state = { plans: remote.plans || [], ideas: remote.ideas || [], scripts: remote.scripts || [], metrics: remote.metrics || [], updatedAt: remote.updatedAt || Date.now() };
+            state = {
+              plans: remote.plans || [],
+              ideas: remote.ideas || [],
+              scripts: remote.scripts || [],
+              metrics: remote.metrics || [],
+              channels: remote.channels || [],
+              updatedAt: remote.updatedAt || Date.now()
+            };
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
             renderAll();
             if (manual) showToast('Данные загружены из облака');
@@ -904,6 +983,59 @@
       showToast('Код сохранён, проверяем облако...');
       pullFromCloud(true);
     }
+
+    // СПРАВОЧНИК КАНАЛОВ И СООБЩЕСТВ
+    function addChannel() {
+      const platform = document.getElementById('newChPlatform').value;
+      const name = document.getElementById('newChName').value.trim();
+      if (!name) { showToast('Введите название канала или группы'); return; }
+      state.channels.push({ id: 'ch_' + Date.now(), platform, name });
+      document.getElementById('newChName').value = '';
+      saveState();
+      showToast('Канал добавлен в справочник');
+    }
+
+    function deleteChannel(id) {
+      state.channels = state.channels.filter(c => c.id !== id);
+      if (channelFilter === id) channelFilter = 'all';
+      saveState();
+    }
+
+    function getChannelName(chId) {
+      if (!chId) return '';
+      const ch = state.channels.find(c => c.id === chId);
+      return ch ? ch.name : '';
+    }
+
+    function renderChannels() {
+      const list = document.getElementById('channelsList');
+      if (list) {
+        list.innerHTML = state.channels.length ? state.channels.map(ch => {
+          const fmt = FORMAT_LABELS[ch.platform] || FORMAT_LABELS.tg;
+          return `<div class="channel-row">
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <span class="badge ${fmt.cls}">${fmt.text}</span>
+              <strong style="font-size: 14px;">${escapeHtml(ch.name)}</strong>
+            </div>
+            <button class="btn btn-sm" onclick="deleteChannel('${ch.id}')">Удалить</button>
+          </div>`;
+        }).join('') : `<div style="font-size: 13px; color: var(--muted);">Справочник пока пуст — добавьте ваши каналы и группы выше.</div>`;
+      }
+
+      const optionsHtml = `<option value="">— Без привязки к каналу —</option>` + state.channels.map(ch => {
+        const fmt = FORMAT_LABELS[ch.platform] || FORMAT_LABELS.tg;
+        return `<option value="${ch.id}">${fmt.text}: ${escapeHtml(ch.name)}</option>`;
+      }).join('');
+
+      ['pChannel', 'ideaChannelInput', 'scChannel'].forEach(selId => {
+        const el = document.getElementById(selId);
+        if (el) {
+          const prev = el.value;
+          el.innerHTML = optionsHtml;
+          el.value = prev;
+        }
+      });
+    }
     function switchTab(tabName) {
       document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
@@ -917,22 +1049,54 @@
       renderMonth();
     }
 
-    function renderFilterBar(containerId, itemsList) {
+    function setChannelFilter(chId) {
+      channelFilter = chId;
+      renderWeek();
+      renderMonth();
+    }
+
+    function filterPlansList(itemsList) {
+      return itemsList.filter(p =>
+        (planFilter === 'all' || p.format === planFilter) &&
+        (channelFilter === 'all' || p.channelId === channelFilter)
+      );
+    }
+
+    function renderFilterBar(containerId, chContainerId, itemsList) {
       const bar = document.getElementById(containerId);
-      if (!bar) return;
-      const keys = ['all', 'reels', 'post', 'stories', 'tg', 'max', 'vk', 'dzen'];
-      const names = { all: 'Все', reels: 'Reels', post: 'Посты', stories: 'Сторис', tg: 'Telegram', max: 'Max', vk: 'ВКонтакте', dzen: 'Дзен' };
-      bar.innerHTML = keys.map(k => {
-        const count = k === 'all' ? itemsList.length : itemsList.filter(p => p.format === k).length;
-        const activeCls = planFilter === k ? 'filter-active' : '';
-        return `<button class="btn btn-sm ${activeCls}" onclick="setPlanFilter('${k}')">${names[k]} · ${count}</button>`;
-      }).join('');
+      if (bar) {
+        const keys = ['all', 'reels', 'post', 'stories', 'tg', 'max', 'vk', 'dzen'];
+        const names = { all: 'Все', reels: 'Reels', post: 'Посты', stories: 'Сторис', tg: 'Telegram', max: 'Max', vk: 'ВКонтакте', dzen: 'Дзен' };
+        bar.innerHTML = keys.map(k => {
+          const count = k === 'all' ? itemsList.length : itemsList.filter(p => p.format === k).length;
+          const activeCls = planFilter === k ? 'filter-active' : '';
+          return `<button class="btn btn-sm ${activeCls}" onclick="setPlanFilter('${k}')">${names[k]} · ${count}</button>`;
+        }).join('');
+      }
+
+      const chBar = document.getElementById(chContainerId);
+      if (chBar) {
+        if (!state.channels.length) {
+          chBar.innerHTML = '';
+          chBar.style.display = 'none';
+          return;
+        }
+        chBar.style.display = 'flex';
+        const visibleChannels = planFilter === 'all' ? state.channels : state.channels.filter(c => c.platform === planFilter);
+        const allBtn = `<button class="btn btn-sm ${channelFilter === 'all' ? 'filter-active' : ''}" onclick="setChannelFilter('all')">Все каналы</button>`;
+        const chBtns = visibleChannels.map(ch => {
+          const count = itemsList.filter(p => p.channelId === ch.id).length;
+          const activeCls = channelFilter === ch.id ? 'filter-active' : '';
+          return `<button class="btn btn-sm ${activeCls}" onclick="setChannelFilter('${ch.id}')">${escapeHtml(ch.name)} · ${count}</button>`;
+        }).join('');
+        chBar.innerHTML = allBtn + chBtns;
+      }
     }
 
     function renderProgressBar(containerId, itemsList, periodLabel) {
       const box = document.getElementById(containerId);
       if (!box) return;
-      const filtered = planFilter === 'all' ? itemsList : itemsList.filter(p => p.format === planFilter);
+      const filtered = filterPlansList(itemsList);
       const total = filtered.length;
       const done = filtered.filter(p => p.done).length;
       const pct = total ? Math.round((done / total) * 100) : 0;
@@ -972,21 +1136,25 @@
 
       const weekIsoSet = new Set(dates.map(toIsoDate));
       const weekAllPlans = state.plans.filter(p => weekIsoSet.has(p.date));
-      renderFilterBar('weekFilterBar', weekAllPlans);
+      renderFilterBar('weekFilterBar', 'weekChannelFilterBar', weekAllPlans);
       renderProgressBar('weekProgressBox', weekAllPlans, 'недели');
 
       const grid = document.getElementById('daysGrid');
       grid.innerHTML = '';
       dates.forEach((dateObj, idx) => {
         const iso = toIsoDate(dateObj);
-        const dayPlans = state.plans.filter(p => p.date === iso && (planFilter === 'all' || p.format === planFilter));
+        const dayPlans = filterPlansList(state.plans.filter(p => p.date === iso));
         const card = document.createElement('div');
         card.className = 'day-card' + (iso === todayIso ? ' today' : '');
         const itemsHtml = dayPlans.length ? dayPlans.map(item => {
           const fmt = FORMAT_LABELS[item.format] || FORMAT_LABELS.post;
+          const chName = getChannelName(item.channelId);
           return `<div class="plan-item" onclick="editPlanItem('${item.id}')">
             <div class="plan-item-top">
-              <span class="badge ${fmt.cls}">${fmt.text}</span>
+              <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                <span class="badge ${fmt.cls}">${fmt.text}</span>
+                ${chName ? `<span class="channel-tag">${escapeHtml(chName)}</span>` : ''}
+              </div>
               <span class="status-pill ${item.done ? 'done' : ''}" onclick="event.stopPropagation(); togglePlanDone('${item.id}')">${item.done ? '✓ Вышло' : 'В работе'}</span>
             </div>
             <div class="plan-title">${escapeHtml(item.title)}</div>
@@ -1013,7 +1181,7 @@
 
       const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}-`;
       const monthAllPlans = state.plans.filter(p => p.date.startsWith(monthPrefix));
-      renderFilterBar('monthFilterBar', monthAllPlans);
+      renderFilterBar('monthFilterBar', 'monthChannelFilterBar', monthAllPlans);
       renderProgressBar('monthProgressBox', monthAllPlans, 'месяца');
 
       const firstDay = new Date(year, month, 1).getDay();
@@ -1028,7 +1196,7 @@
         const d = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + i);
         const iso = toIsoDate(d);
         const isCurrentMonth = d.getMonth() === month;
-        const dayPlans = state.plans.filter(p => p.date === iso && (planFilter === 'all' || p.format === planFilter));
+        const dayPlans = filterPlansList(state.plans.filter(p => p.date === iso));
 
         const cell = document.createElement('div');
         cell.className = 'm-cell' + (isCurrentMonth ? '' : ' other-month') + (iso === todayIso ? ' today' : '');
@@ -1036,7 +1204,9 @@
 
         const pillsHtml = dayPlans.map(p => {
           const fmt = FORMAT_LABELS[p.format] || FORMAT_LABELS.post;
-          return `<div class="m-pill ${fmt.cls} ${p.done ? 'done' : ''}" onclick="event.stopPropagation(); editPlanItem('${p.id}')" title="${escapeHtml(p.title)}">${escapeHtml(p.title)}</div>`;
+          const chName = getChannelName(p.channelId);
+          const label = chName ? `${chName}: ${p.title}` : p.title;
+          return `<div class="m-pill ${fmt.cls} ${p.done ? 'done' : ''}" onclick="event.stopPropagation(); editPlanItem('${p.id}')" title="${escapeHtml(label)}">${escapeHtml(label)}</div>`;
         }).join('');
 
         cell.innerHTML = `<div class="m-day-num">${d.getDate()}</div>${pillsHtml}`;
@@ -1044,13 +1214,14 @@
       }
     }
 
-    function openPlanModal(dateIso = '', title = '', format = 'reels') {
+    function openPlanModal(dateIso = '', title = '', format = 'reels', channelId = '') {
       editingPlanId = null;
       document.getElementById('planModalTitle').textContent = 'Запланировать контент';
       document.getElementById('planModalSaveBtn').textContent = 'Добавить';
       document.getElementById('pDate').value = dateIso || toIsoDate(new Date());
       document.getElementById('pTitle').value = title;
       document.getElementById('pFormat').value = format;
+      document.getElementById('pChannel').value = channelId || (channelFilter !== 'all' ? channelFilter : '');
       document.getElementById('planModal').classList.add('open');
     }
 
@@ -1062,6 +1233,7 @@
       document.getElementById('planModalSaveBtn').textContent = 'Сохранить';
       document.getElementById('pDate').value = item.date;
       document.getElementById('pFormat').value = item.format;
+      document.getElementById('pChannel').value = item.channelId || '';
       document.getElementById('pTitle').value = item.title;
       document.getElementById('planModal').classList.add('open');
     }
@@ -1074,6 +1246,7 @@
     function savePlanItem() {
       const date = document.getElementById('pDate').value;
       const format = document.getElementById('pFormat').value;
+      const channelId = document.getElementById('pChannel').value;
       const title = document.getElementById('pTitle').value.trim();
       if (!date || !title) { showToast('Заполните дату и тему'); return; }
 
@@ -1082,13 +1255,14 @@
         if (existing) {
           existing.date = date;
           existing.format = format;
+          existing.channelId = channelId;
           existing.title = title;
         }
         closePlanModal();
         saveState();
         showToast('Изменения сохранены');
       } else {
-        state.plans.push({ id: 'p_' + Date.now(), date, format, title, done: false });
+        state.plans.push({ id: 'p_' + Date.now(), date, format, channelId, title, done: false });
         closePlanModal();
         saveState();
         showToast('Добавлено в план');
@@ -1101,9 +1275,10 @@
     function addIdea() {
       const title = document.getElementById('ideaTitleInput').value.trim();
       const format = document.getElementById('ideaTagInput').value;
+      const channelId = document.getElementById('ideaChannelInput').value;
       const note = document.getElementById('ideaNoteInput').value.trim();
       if (!title) { showToast('Введите заголовок идеи'); return; }
-      state.ideas.unshift({ id: 'i_' + Date.now(), title, format, note });
+      state.ideas.unshift({ id: 'i_' + Date.now(), title, format, channelId, note });
       document.getElementById('ideaTitleInput').value = '';
       document.getElementById('ideaNoteInput').value = '';
       saveState();
@@ -1122,7 +1297,7 @@
       const idea = state.ideas.find(i => i.id === id);
       if (!idea) return;
       switchTab('week');
-      openPlanModal(toIsoDate(new Date()), idea.title, idea.format);
+      openPlanModal(toIsoDate(new Date()), idea.title, idea.format, idea.channelId || '');
     }
 
     function deleteIdea(id) {
@@ -1139,10 +1314,14 @@
       }
       list.innerHTML = filtered.map(idea => {
         const fmt = FORMAT_LABELS[idea.format] || FORMAT_LABELS.post;
+        const chName = getChannelName(idea.channelId);
         return `
           <div class="idea-item">
             <div style="flex: 1;">
-              <span class="badge ${fmt.cls}">${fmt.text}</span>
+              <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                <span class="badge ${fmt.cls}">${fmt.text}</span>
+                ${chName ? `<span class="channel-tag">${escapeHtml(chName)}</span>` : ''}
+              </div>
               <div style="font-weight: 700; font-size: 15px; margin-top: 6px;">${escapeHtml(idea.title)}</div>
               ${idea.note ? `<div style="font-size: 13px; color: var(--muted); margin-top: 4px;">${escapeHtml(idea.note)}</div>` : ''}
             </div>
@@ -1157,7 +1336,7 @@
     // СЦЕНАРИИ
     function createScript() {
       const id = 's_' + Date.now();
-      state.scripts.unshift({ id, title: 'Новый сценарий', format: 'reels', hook: '', body: '', cta: '' });
+      state.scripts.unshift({ id, title: 'Новый сценарий', format: 'reels', channelId: '', hook: '', body: '', cta: '' });
       activeScriptId = id;
       saveState();
     }
@@ -1169,6 +1348,7 @@
       if (!sc) return;
       sc.title = document.getElementById('scTitle').value;
       sc.format = document.getElementById('scFormat').value;
+      sc.channelId = document.getElementById('scChannel').value;
       sc.hook = document.getElementById('scHook').value;
       sc.body = document.getElementById('scBody').value;
       sc.cta = document.getElementById('scCta').value;
@@ -1184,7 +1364,9 @@
     function copyScriptText() {
       const sc = state.scripts.find(s => s.id === activeScriptId);
       if (!sc) return;
-      const fullText = `${sc.title}\n\nХУК:\n${sc.hook}\n\nСЦЕНАРИЙ:\n${sc.body}\n\nCTA:\n${sc.cta}`;
+      const chName = getChannelName(sc.channelId);
+      const header = chName ? `${sc.title} (${chName})` : sc.title;
+      const fullText = `${header}\n\nХУК:\n${sc.hook}\n\nСЦЕНАРИЙ:\n${sc.body}\n\nCTA:\n${sc.cta}`;
       navigator.clipboard.writeText(fullText).then(() => showToast('Сценарий скопирован'));
     }
 
@@ -1192,7 +1374,14 @@
       const list = document.getElementById('scriptsList');
       list.innerHTML = state.scripts.length ? state.scripts.map(sc => {
         const fmt = FORMAT_LABELS[sc.format] || FORMAT_LABELS.reels;
-        return `<div class="script-list-item ${sc.id === activeScriptId ? 'active' : ''}" onclick="selectScript('${sc.id}')"><span class="badge ${fmt.cls}">${fmt.text}</span><div style="font-weight: 700; font-size: 14px; margin-top: 6px;">${escapeHtml(sc.title || 'Без названия')}</div></div>`;
+        const chName = getChannelName(sc.channelId);
+        return `<div class="script-list-item ${sc.id === activeScriptId ? 'active' : ''}" onclick="selectScript('${sc.id}')">
+          <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+            <span class="badge ${fmt.cls}">${fmt.text}</span>
+            ${chName ? `<span class="channel-tag">${escapeHtml(chName)}</span>` : ''}
+          </div>
+          <div style="font-weight: 700; font-size: 14px; margin-top: 6px;">${escapeHtml(sc.title || 'Без названия')}</div>
+        </div>`;
       }).join('') : `<div class="card" style="font-size: 13px; color: var(--muted);">Список сценариев пуст</div>`;
 
       const active = state.scripts.find(s => s.id === activeScriptId);
@@ -1201,6 +1390,7 @@
       if (active) {
         if (document.activeElement.id !== 'scTitle') document.getElementById('scTitle').value = active.title;
         if (document.activeElement.id !== 'scFormat') document.getElementById('scFormat').value = active.format;
+        if (document.activeElement.id !== 'scChannel') document.getElementById('scChannel').value = active.channelId || '';
         if (document.activeElement.id !== 'scHook') document.getElementById('scHook').value = active.hook;
         if (document.activeElement.id !== 'scBody') document.getElementById('scBody').value = active.body;
         if (document.activeElement.id !== 'scCta') document.getElementById('scCta').value = active.cta;
@@ -1299,7 +1489,14 @@
       reader.onload = e => {
         try {
           const p = JSON.parse(e.target.result);
-          state = { plans: p.plans || [], ideas: p.ideas || [], scripts: p.scripts || [], metrics: p.metrics || [], updatedAt: Date.now() };
+          state = {
+            plans: p.plans || [],
+            ideas: p.ideas || [],
+            scripts: p.scripts || [],
+            metrics: p.metrics || [],
+            channels: p.channels || [],
+            updatedAt: Date.now()
+          };
           saveState();
           showToast('Резервная копия восстановлена');
         } catch (err) {
@@ -1314,6 +1511,7 @@
     }
 
     function renderAll() {
+      renderChannels();
       renderWeek();
       renderMonth();
       renderIdeas();
