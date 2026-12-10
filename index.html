@@ -236,6 +236,7 @@
 
     .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 9px; }
     .btn-danger { color: var(--err); border-color: #FECACA; background: #FEF2F2; }
+    .filter-active { background: var(--accent-grad) !important; color: #FFF !important; border-color: transparent !important; }
 
     input, select, textarea {
       width: 100%;
@@ -280,7 +281,15 @@
     }
     .day-name { font-weight: 700; font-size: 15px; }
     .day-date { font-size: 12px; color: var(--muted); }
-    .plan-item { background: var(--bg); border-radius: 14px; padding: 11px; border: 1px solid var(--border); }
+    .plan-item {
+      background: var(--bg);
+      border-radius: 14px;
+      padding: 11px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .plan-item:hover { border-color: var(--accent); }
     .plan-item-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; }
 
     .badge { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 8px; }
@@ -288,6 +297,9 @@
     .b-post { background: var(--tag-post); color: var(--tag-post-text); }
     .b-stories { background: var(--tag-stories); color: var(--tag-stories-text); }
     .b-tg { background: var(--tag-tg); color: var(--tag-tg-text); }
+    .b-max { background: #E0E7FF; color: #3730A3; }
+    .b-vk { background: #DBEAFE; color: #1D4ED8; }
+    .b-dzen { background: #F3F4F6; color: #1F2937; }
 
     .status-pill {
       font-size: 11px;
@@ -466,6 +478,7 @@
         </div>
         <button class="btn btn-primary" onclick="openPlanModal()">+ Добавить единицу</button>
       </div>
+      <div class="filter-bar" id="weekFilterBar"></div>
       <div class="days-grid" id="daysGrid"></div>
     </section>
 
@@ -479,6 +492,7 @@
         </div>
         <button class="btn btn-primary" onclick="openPlanModal()">+ Добавить единицу</button>
       </div>
+      <div class="filter-bar" id="monthFilterBar"></div>
       <div class="month-weekdays">
         <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div>
       </div>
@@ -494,12 +508,15 @@
             <input type="text" id="ideaTitleInput" placeholder="Например: 3 ошибки в оформлении шапки" />
           </div>
           <div>
-            <label>Рубрика / формат</label>
+            <label>Площадка / формат</label>
             <select id="ideaTagInput">
               <option value="reels">Reels / Видео</option>
               <option value="post">Пост / Карусель</option>
               <option value="stories">Сторис / Прогрев</option>
-              <option value="tg">Telegram-пост</option>
+              <option value="tg">Telegram</option>
+              <option value="max">Max</option>
+              <option value="vk">ВКонтакте</option>
+              <option value="dzen">Дзен</option>
             </select>
           </div>
         </div>
@@ -510,12 +527,15 @@
         <button class="btn btn-primary" onclick="addIdea()">Сохранить идею</button>
       </div>
 
-      <div class="filter-bar">
-        <button class="btn btn-sm" onclick="setIdeaFilter('all')">Все</button>
-        <button class="btn btn-sm" onclick="setIdeaFilter('reels')">Reels</button>
-        <button class="btn btn-sm" onclick="setIdeaFilter('post')">Посты</button>
-        <button class="btn btn-sm" onclick="setIdeaFilter('stories')">Сторис</button>
-        <button class="btn btn-sm" onclick="setIdeaFilter('tg')">Telegram</button>
+      <div class="filter-bar" id="ideaFilterBar">
+        <button class="btn btn-sm filter-active" data-f="all" onclick="setIdeaFilter('all')">Все</button>
+        <button class="btn btn-sm" data-f="reels" onclick="setIdeaFilter('reels')">Reels</button>
+        <button class="btn btn-sm" data-f="post" onclick="setIdeaFilter('post')">Посты</button>
+        <button class="btn btn-sm" data-f="stories" onclick="setIdeaFilter('stories')">Сторис</button>
+        <button class="btn btn-sm" data-f="tg" onclick="setIdeaFilter('tg')">Telegram</button>
+        <button class="btn btn-sm" data-f="max" onclick="setIdeaFilter('max')">Max</button>
+        <button class="btn btn-sm" data-f="vk" onclick="setIdeaFilter('vk')">ВКонтакте</button>
+        <button class="btn btn-sm" data-f="dzen" onclick="setIdeaFilter('dzen')">Дзен</button>
       </div>
       <div id="ideasList"></div>
     </section>
@@ -538,12 +558,15 @@
                 <input type="text" id="scTitle" oninput="updateActiveScript()" />
               </div>
               <div>
-                <label>Формат</label>
+                <label>Площадка / формат</label>
                 <select id="scFormat" onchange="updateActiveScript()">
                   <option value="reels">Reels / Видео</option>
                   <option value="post">Пост / Карусель</option>
                   <option value="stories">Сторис / Прогрев</option>
                   <option value="tg">Telegram</option>
+                  <option value="max">Max</option>
+                  <option value="vk">ВКонтакте</option>
+                  <option value="dzen">Дзен</option>
                 </select>
               </div>
             </div>
@@ -666,7 +689,7 @@
   <div class="modal-backdrop" id="planModal">
     <div class="modal">
       <div class="modal-head">
-        <h3 class="section-title">Запланировать контент</h3>
+        <h3 class="section-title" id="planModalTitle">Запланировать контент</h3>
         <button class="btn btn-sm" onclick="closePlanModal()">✕</button>
       </div>
       <div style="margin-bottom: 12px;">
@@ -674,12 +697,15 @@
         <input type="date" id="pDate" />
       </div>
       <div style="margin-bottom: 12px;">
-        <label>Формат</label>
+        <label>Площадка / формат</label>
         <select id="pFormat">
           <option value="reels">Reels / Видео</option>
           <option value="post">Пост / Карусель</option>
           <option value="stories">Сторис / Прогрев</option>
           <option value="tg">Telegram</option>
+          <option value="max">Max</option>
+          <option value="vk">ВКонтакте</option>
+          <option value="dzen">Дзен</option>
         </select>
       </div>
       <div style="margin-bottom: 14px;">
@@ -688,7 +714,7 @@
       </div>
       <div style="display: flex; justify-content: flex-end; gap: 8px;">
         <button class="btn" onclick="closePlanModal()">Отмена</button>
-        <button class="btn btn-primary" onclick="savePlanItem()">Добавить</button>
+        <button class="btn btn-primary" id="planModalSaveBtn" onclick="savePlanItem()">Добавить</button>
       </div>
     </div>
   </div>
@@ -708,15 +734,20 @@
     let state = { plans: [], ideas: [], scripts: [], metrics: [], updatedAt: 0 };
     let weekOffset = 0;
     let monthOffset = 0;
+    let planFilter = 'all';
     let ideaFilter = 'all';
     let activeScriptId = null;
+    let editingPlanId = null;
     let pushTimer = null;
 
     const FORMAT_LABELS = {
       reels: { text: 'Reels', cls: 'b-reels' },
       post: { text: 'Пост', cls: 'b-post' },
       stories: { text: 'Сторис', cls: 'b-stories' },
-      tg: { text: 'Telegram', cls: 'b-tg' }
+      tg: { text: 'Telegram', cls: 'b-tg' },
+      max: { text: 'Max', cls: 'b-max' },
+      vk: { text: 'ВКонтакте', cls: 'b-vk' },
+      dzen: { text: 'Дзен', cls: 'b-dzen' }
     };
 
     function setTheme(name) {
@@ -848,6 +879,24 @@
       document.querySelector(`.nav-btn[data-tab="${tabName}"]`).classList.add('active');
     }
 
+    function setPlanFilter(f) {
+      planFilter = f;
+      renderWeek();
+      renderMonth();
+    }
+
+    function renderFilterBar(containerId, itemsList) {
+      const bar = document.getElementById(containerId);
+      if (!bar) return;
+      const keys = ['all', 'reels', 'post', 'stories', 'tg', 'max', 'vk', 'dzen'];
+      const names = { all: 'Все', reels: 'Reels', post: 'Посты', stories: 'Сторис', tg: 'Telegram', max: 'Max', vk: 'ВКонтакте', dzen: 'Дзен' };
+      bar.innerHTML = keys.map(k => {
+        const count = k === 'all' ? itemsList.length : itemsList.filter(p => p.format === k).length;
+        const activeCls = planFilter === k ? 'filter-active' : '';
+        return `<button class="btn btn-sm ${activeCls}" onclick="setPlanFilter('${k}')">${names[k]} · ${count}</button>`;
+      }).join('');
+    }
+
     function getWeekDates(offset = 0) {
       const now = new Date();
       const day = now.getDay();
@@ -870,23 +919,35 @@
       const fmtShort = d => d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
       document.getElementById('weekRangeTitle').textContent = `${fmtShort(dates[0])} — ${fmtShort(dates[6])}`;
 
+      const weekIsoSet = new Set(dates.map(toIsoDate));
+      const weekAllPlans = state.plans.filter(p => weekIsoSet.has(p.date));
+      renderFilterBar('weekFilterBar', weekAllPlans);
+
       const grid = document.getElementById('daysGrid');
       grid.innerHTML = '';
       dates.forEach((dateObj, idx) => {
         const iso = toIsoDate(dateObj);
-        const dayPlans = state.plans.filter(p => p.date === iso);
+        const dayPlans = state.plans.filter(p => p.date === iso && (planFilter === 'all' || p.format === planFilter));
         const card = document.createElement('div');
         card.className = 'day-card' + (iso === todayIso ? ' today' : '');
         const itemsHtml = dayPlans.length ? dayPlans.map(item => {
           const fmt = FORMAT_LABELS[item.format] || FORMAT_LABELS.post;
-          return `<div class="plan-item"><div class="plan-item-top"><span class="badge ${fmt.cls}">${fmt.text}</span><span class="status-pill ${item.done ? 'done' : ''}" onclick="togglePlanDone('${item.id}')">${item.done ? '✓ Вышло' : 'В работе'}</span></div><div class="plan-title">${escapeHtml(item.title)}</div><div class="plan-actions"><button class="btn btn-sm" onclick="deletePlanItem('${item.id}')">Удалить</button></div></div>`;
+          return `<div class="plan-item" onclick="editPlanItem('${item.id}')">
+            <div class="plan-item-top">
+              <span class="badge ${fmt.cls}">${fmt.text}</span>
+              <span class="status-pill ${item.done ? 'done' : ''}" onclick="event.stopPropagation(); togglePlanDone('${item.id}')">${item.done ? '✓ Вышло' : 'В работе'}</span>
+            </div>
+            <div class="plan-title">${escapeHtml(item.title)}</div>
+            <div class="plan-actions">
+              <button class="btn btn-sm" onclick="event.stopPropagation(); deletePlanItem('${item.id}')">Удалить</button>
+            </div>
+          </div>`;
         }).join('') : `<div style="font-size: 12px; color: var(--muted); padding: 8px 0;">Нет публикаций</div>`;
 
         card.innerHTML = `<div class="day-header"><div><div class="day-name">${dayNames[idx]}</div><div class="day-date">${dateObj.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}</div></div><button class="btn btn-sm" onclick="openPlanModal('${iso}')">+</button></div>${itemsHtml}`;
         grid.appendChild(card);
       });
     }
-
     function changeMonth(delta) { monthOffset += delta; renderMonth(); }
     function resetMonth() { monthOffset = 0; renderMonth(); }
 
@@ -897,6 +958,10 @@
       const month = target.getMonth();
 
       document.getElementById('monthTitle').textContent = target.toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' });
+
+      const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}-`;
+      const monthAllPlans = state.plans.filter(p => p.date.startsWith(monthPrefix));
+      renderFilterBar('monthFilterBar', monthAllPlans);
 
       const firstDay = new Date(year, month, 1).getDay();
       const startOffset = firstDay === 0 ? 6 : firstDay - 1;
@@ -910,7 +975,7 @@
         const d = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + i);
         const iso = toIsoDate(d);
         const isCurrentMonth = d.getMonth() === month;
-        const dayPlans = state.plans.filter(p => p.date === iso);
+        const dayPlans = state.plans.filter(p => p.date === iso && (planFilter === 'all' || p.format === planFilter));
 
         const cell = document.createElement('div');
         cell.className = 'm-cell' + (isCurrentMonth ? '' : ' other-month') + (iso === todayIso ? ' today' : '');
@@ -918,7 +983,7 @@
 
         const pillsHtml = dayPlans.map(p => {
           const fmt = FORMAT_LABELS[p.format] || FORMAT_LABELS.post;
-          return `<div class="m-pill ${fmt.cls} ${p.done ? 'done' : ''}" title="${escapeHtml(p.title)}">${escapeHtml(p.title)}</div>`;
+          return `<div class="m-pill ${fmt.cls} ${p.done ? 'done' : ''}" onclick="event.stopPropagation(); editPlanItem('${p.id}')" title="${escapeHtml(p.title)}">${escapeHtml(p.title)}</div>`;
         }).join('');
 
         cell.innerHTML = `<div class="m-day-num">${d.getDate()}</div>${pillsHtml}`;
@@ -927,22 +992,56 @@
     }
 
     function openPlanModal(dateIso = '', title = '', format = 'reels') {
+      editingPlanId = null;
+      document.getElementById('planModalTitle').textContent = 'Запланировать контент';
+      document.getElementById('planModalSaveBtn').textContent = 'Добавить';
       document.getElementById('pDate').value = dateIso || toIsoDate(new Date());
       document.getElementById('pTitle').value = title;
       document.getElementById('pFormat').value = format;
       document.getElementById('planModal').classList.add('open');
     }
-    function closePlanModal() { document.getElementById('planModal').classList.remove('open'); }
+
+    function editPlanItem(id) {
+      const item = state.plans.find(p => p.id === id);
+      if (!item) return;
+      editingPlanId = id;
+      document.getElementById('planModalTitle').textContent = 'Редактировать публикацию';
+      document.getElementById('planModalSaveBtn').textContent = 'Сохранить';
+      document.getElementById('pDate').value = item.date;
+      document.getElementById('pFormat').value = item.format;
+      document.getElementById('pTitle').value = item.title;
+      document.getElementById('planModal').classList.add('open');
+    }
+
+    function closePlanModal() {
+      editingPlanId = null;
+      document.getElementById('planModal').classList.remove('open');
+    }
+
     function savePlanItem() {
       const date = document.getElementById('pDate').value;
       const format = document.getElementById('pFormat').value;
       const title = document.getElementById('pTitle').value.trim();
       if (!date || !title) { showToast('Заполните дату и тему'); return; }
-      state.plans.push({ id: 'p_' + Date.now(), date, format, title, done: false });
-      closePlanModal();
-      saveState();
-      showToast('Добавлено в план');
+
+      if (editingPlanId) {
+        const existing = state.plans.find(p => p.id === editingPlanId);
+        if (existing) {
+          existing.date = date;
+          existing.format = format;
+          existing.title = title;
+        }
+        closePlanModal();
+        saveState();
+        showToast('Изменения сохранены');
+      } else {
+        state.plans.push({ id: 'p_' + Date.now(), date, format, title, done: false });
+        closePlanModal();
+        saveState();
+        showToast('Добавлено в план');
+      }
     }
+
     function togglePlanDone(id) { const item = state.plans.find(p => p.id === id); if (item) { item.done = !item.done; saveState(); } }
     function deletePlanItem(id) { state.plans = state.plans.filter(p => p.id !== id); saveState(); }
 
@@ -958,7 +1057,13 @@
       showToast('Идея сохранена');
     }
 
-    function setIdeaFilter(f) { ideaFilter = f; renderIdeas(); }
+    function setIdeaFilter(f) {
+      ideaFilter = f;
+      document.querySelectorAll('#ideaFilterBar .btn').forEach(btn => {
+        btn.classList.toggle('filter-active', btn.getAttribute('data-f') === f);
+      });
+      renderIdeas();
+    }
 
     function moveIdeaToWeek(id) {
       const idea = state.ideas.find(i => i.id === id);
