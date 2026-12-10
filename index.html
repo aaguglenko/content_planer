@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -7,66 +6,135 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Контент-штаб" />
-  <meta name="theme-color" content="#F7F6F2" />
+  <meta name="theme-color" content="#FAF5F2" />
   <title>Контент-штаб — Твой блог по плану</title>
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23D9776C'/%3E%3Cstop offset='100%25' stop-color='%239B5DE5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='120' height='120' rx='30' fill='url(%23g)'/%3E%3Crect x='14' y='14' width='92' height='92' rx='22' fill='none' stroke='%23FFFFFF' stroke-opacity='0.35' stroke-width='2'/%3E%3Ctext x='60' y='73' text-anchor='middle' font-family='Georgia, serif' font-weight='bold' font-size='44' fill='%23FFFFFF'%3EКШ%3C/text%3E%3Ccircle cx='90' cy='32' r='6' fill='%23FDE68A'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23D9776C'/%3E%3Cstop offset='100%25' stop-color='%239B5DE5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='42' fill='url(%23g)'/%3E%3Ctext x='90' y='108' text-anchor='middle' font-family='Georgia, serif' font-weight='bold' font-size='64' fill='%23FFFFFF'%3EКШ%3C/text%3E%3Ccircle cx='135' cy='46' r='9' fill='%23FDE68A'/%3E%3C/svg%3E" />
+
   <style>
     :root {
-      --bg: #F7F6F2;
+      --bg: #FAF5F2;
+      --bg-grad: radial-gradient(circle at 10% 0%, #FDE8E4 0%, transparent 45%), radial-gradient(circle at 90% 10%, #EFE6FA 0%, transparent 45%);
       --surface: #FFFFFF;
-      --surface-soft: #EFECE6;
-      --text: #1E1E1C;
-      --muted: #78766F;
-      --border: #E5E2DA;
-      --accent: #1E1E1C;
+      --surface-soft: #F3E9E4;
+      --text: #2B2124;
+      --muted: #857378;
+      --border: #EEDEE0;
+      --accent: #C85A68;
+      --accent-grad: linear-gradient(135deg, #D46572 0%, #9E6CEB 100%);
       --accent-text: #FFFFFF;
-      --tag-reels: #FCE8E6;
-      --tag-reels-text: #A52A2A;
-      --tag-post: #E6F0FA;
-      --tag-post-text: #1B5E9E;
+      --tag-reels: #FFE4E6;
+      --tag-reels-text: #BE123C;
+      --tag-post: #EDE9FE;
+      --tag-post-text: #6D28D9;
       --tag-stories: #FEF3C7;
-      --tag-stories-text: #92400E;
+      --tag-stories-text: #B45309;
       --tag-tg: #E0F2FE;
       --tag-tg-text: #0369A1;
       --ok: #15803D;
       --warn: #B45309;
       --err: #B91C1C;
-      --radius: 16px;
-      --shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+      --radius: 20px;
+      --shadow: 0 10px 30px rgba(156, 92, 108, 0.08);
+    }
+
+    body[data-theme="sage"] {
+      --bg: #F4F7F4;
+      --bg-grad: radial-gradient(circle at 10% 0%, #E1EFE4 0%, transparent 45%), radial-gradient(circle at 90% 10%, #F5EFE2 0%, transparent 45%);
+      --surface: #FFFFFF;
+      --surface-soft: #E5EDE6;
+      --text: #1F2A22;
+      --muted: #677A6C;
+      --border: #DCE6DE;
+      --accent: #4A7C59;
+      --accent-grad: linear-gradient(135deg, #4A7C59 0%, #7BA078 100%);
+      --shadow: 0 10px 30px rgba(74, 124, 89, 0.08);
+    }
+
+    body[data-theme="latte"] {
+      --bg: #F8F4EE;
+      --bg-grad: radial-gradient(circle at 10% 0%, #F3E5D5 0%, transparent 45%), radial-gradient(circle at 90% 10%, #EAE2D6 0%, transparent 45%);
+      --surface: #FFFFFF;
+      --surface-soft: #EFE6DA;
+      --text: #2F251E;
+      --muted: #887668;
+      --border: #E8DDD0;
+      --accent: #A66E4E;
+      --accent-grad: linear-gradient(135deg, #A66E4E 0%, #C98B63 100%);
+      --shadow: 0 10px 30px rgba(166, 110, 78, 0.08);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      background-image: var(--bg-grad);
+      background-attachment: fixed;
       color: var(--text);
-      line-height: 1.45;
+      line-height: 1.5;
       padding-bottom: 84px;
+      transition: background 0.3s ease, color 0.3s ease;
     }
 
-    .container { max-width: 960px; margin: 0 auto; padding: 20px 16px; }
-
+    .container { max-width: 980px; margin: 0 auto; padding: 24px 16px; }
     header {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      margin-bottom: 20px;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 22px;
       flex-wrap: wrap;
     }
 
-    .brand-kicker {
-      font-size: 11px;
+    .brand-wrap { display: flex; align-items: center; gap: 14px; }
+
+    .brand-logo {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: var(--accent-grad);
+      color: #FFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: Georgia, serif;
+      font-size: 22px;
       font-weight: 700;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 4px;
+      box-shadow: 0 8px 20px rgba(200, 90, 104, 0.25);
+      flex-shrink: 0;
+      position: relative;
+    }
+    .brand-logo::after { content: "✦"; position: absolute; top: 5px; right: 7px; font-size: 10px; color: #FDE68A; }
+
+    .brand-kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); margin-bottom: 2px; }
+    h1 { margin: 0; font-family: Georgia, serif; font-size: 32px; font-weight: 700; line-height: 1.1; }
+    .subtitle { margin: 3px 0 0; font-size: 13px; color: var(--muted); }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .theme-dots {
+      display: inline-flex;
+      gap: 6px;
+      background: var(--surface);
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
     }
 
-    h1 { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.02em; }
-    .subtitle { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
+    .t-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid #FFF;
+      cursor: pointer;
+      box-shadow: 0 0 0 1px rgba(0,0,0,0.12);
+      transition: transform 0.15s;
+    }
+    .t-dot:hover { transform: scale(1.15); }
 
     .sync-badge {
       display: inline-flex;
@@ -74,7 +142,7 @@
       gap: 8px;
       background: var(--surface);
       border: 1px solid var(--border);
-      padding: 8px 12px;
+      padding: 8px 14px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
@@ -86,7 +154,6 @@
     .dot.ok { background: var(--ok); }
     .dot.syncing { background: var(--warn); animation: pulse 1s infinite; }
     .dot.err { background: var(--err); }
-
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 
     .nav-tabs {
@@ -94,7 +161,7 @@
       gap: 8px;
       background: var(--surface-soft);
       padding: 6px;
-      border-radius: 14px;
+      border-radius: 16px;
       margin-bottom: 22px;
       overflow-x: auto;
     }
@@ -108,25 +175,26 @@
       font-size: 14px;
       font-weight: 600;
       padding: 10px 16px;
-      border-radius: 10px;
+      border-radius: 12px;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: all 0.2s ease;
     }
 
     .nav-btn.active {
       background: var(--surface);
-      color: var(--text);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      color: var(--accent);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
     }
 
-    .tab-section { display: none; }
+    .tab-section { display: none; animation: fadeIn 0.2s ease; }
     .tab-section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 16px;
+      padding: 18px;
       box-shadow: var(--shadow);
       margin-bottom: 14px;
     }
@@ -148,50 +216,60 @@
       color: var(--text);
       font-size: 13px;
       font-weight: 600;
-      padding: 9px 14px;
-      border-radius: 10px;
+      padding: 9px 15px;
+      border-radius: 12px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
+      transition: transform 0.12s;
+    }
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--accent-grad);
+      color: var(--accent-text);
+      border: none;
+      box-shadow: 0 6px 16px rgba(200, 90, 104, 0.22);
     }
 
-    .btn-primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
-    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 9px; }
     .btn-danger { color: var(--err); border-color: #FECACA; background: #FEF2F2; }
 
     input, select, textarea {
       width: 100%;
       font-family: inherit;
       font-size: 14px;
-      padding: 10px 12px;
+      padding: 10px 13px;
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
       background: var(--bg);
       color: var(--text);
       outline: none;
     }
-
     input:focus, select:focus, textarea:focus { border-color: var(--accent); background: var(--surface); }
+
     label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
 
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
     @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
 
     .week-controls { display: flex; align-items: center; gap: 8px; }
-    .days-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
+    .days-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(275px, 1fr)); gap: 14px; }
 
     .day-card {
       background: var(--surface);
       border: 1px solid var(--border);
+      border-top: 4px solid var(--surface-soft);
       border-radius: var(--radius);
-      padding: 14px;
+      padding: 15px;
       display: flex;
       flex-direction: column;
       gap: 10px;
+      box-shadow: var(--shadow);
     }
-    .day-card.today { border: 2px solid var(--accent); }
+    .day-card.today { border-color: var(--accent); border-top: 4px solid var(--accent); }
 
     .day-header {
       display: flex;
@@ -203,10 +281,10 @@
     .day-name { font-weight: 700; font-size: 15px; }
     .day-date { font-size: 12px; color: var(--muted); }
 
-    .plan-item { background: var(--bg); border-radius: 12px; padding: 10px; border: 1px solid var(--border); }
+    .plan-item { background: var(--bg); border-radius: 14px; padding: 11px; border: 1px solid var(--border); }
     .plan-item-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; }
 
-    .badge { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; }
+    .badge { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 8px; }
     .b-reels { background: var(--tag-reels); color: var(--tag-reels-text); }
     .b-post { background: var(--tag-post); color: var(--tag-post-text); }
     .b-stories { background: var(--tag-stories); color: var(--tag-stories-text); }
@@ -215,7 +293,7 @@
     .status-pill {
       font-size: 11px;
       font-weight: 600;
-      padding: 2px 8px;
+      padding: 3px 9px;
       border-radius: 999px;
       background: var(--surface);
       border: 1px solid var(--border);
@@ -232,11 +310,12 @@
       justify-content: space-between;
       align-items: flex-start;
       gap: 12px;
-      padding: 14px;
+      padding: 15px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       margin-bottom: 10px;
+      box-shadow: var(--shadow);
     }
 
     .script-layout { display: grid; grid-template-columns: 260px 1fr; gap: 14px; }
@@ -244,7 +323,7 @@
 
     .script-list-item {
       padding: 12px;
-      border-radius: 12px;
+      border-radius: 14px;
       border: 1px solid var(--border);
       background: var(--surface);
       margin-bottom: 8px;
@@ -252,10 +331,10 @@
     }
     .script-list-item.active { border-color: var(--accent); background: var(--surface-soft); }
 
-    .stats-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
-    .stat-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+    .stats-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .stat-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
     .stat-label { font-size: 12px; color: var(--muted); }
-    .stat-val { font-size: 22px; font-weight: 800; margin-top: 4px; }
+    .stat-val { font-size: 24px; font-weight: 800; color: var(--accent); margin-top: 4px; }
 
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
@@ -264,7 +343,8 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.45);
+      background: rgba(35, 20, 25, 0.45);
+      backdrop-filter: blur(4px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -274,11 +354,11 @@
     .modal-backdrop.open { display: flex; }
     .modal {
       background: var(--surface);
-      border-radius: 20px;
+      border-radius: 24px;
       width: 100%;
       max-width: 480px;
-      padding: 20px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+      padding: 22px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.18);
     }
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
 
@@ -287,9 +367,9 @@
       bottom: 20px;
       left: 50%;
       transform: translateX(-50%);
-      background: var(--accent);
+      background: var(--accent-grad);
       color: var(--accent-text);
-      padding: 10px 18px;
+      padding: 10px 20px;
       border-radius: 999px;
       font-size: 13px;
       font-weight: 600;
@@ -297,6 +377,7 @@
       pointer-events: none;
       transition: opacity 0.2s;
       z-index: 200;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.18);
     }
     .toast.show { opacity: 1; }
   </style>
@@ -304,14 +385,24 @@
 <body>
   <div class="container">
     <header>
-      <div>
-        <div class="brand-kicker">КОНТЕНТ ШТАБ</div>
-        <h1>Контент-штаб</h1>
-        <p class="subtitle">Твой блог по плану, а не по настроению</p>
+      <div class="brand-wrap">
+        <div class="brand-logo">КШ</div>
+        <div>
+          <div class="brand-kicker">КОНТЕНТ ШТАБ</div>
+          <h1>Контент-штаб</h1>
+          <p class="subtitle">Твой блог по плану, а не по настроению</p>
+        </div>
       </div>
-      <div class="sync-badge" onclick="switchTab('more')" title="Настройки синхронизации">
-        <span class="dot" id="syncDot"></span>
-        <span id="syncLabel">Локально</span>
+      <div class="header-actions">
+        <div class="theme-dots" title="Выбрать тему">
+          <span class="t-dot" style="background: #D46572;" onclick="setTheme('')" title="Пыльная роза"></span>
+          <span class="t-dot" style="background: #4A7C59;" onclick="setTheme('sage')" title="Шалфей и матча"></span>
+          <span class="t-dot" style="background: #A66E4E;" onclick="setTheme('latte')" title="Тёплый латте"></span>
+        </div>
+        <div class="sync-badge" onclick="switchTab('more')" title="Настройки синхронизации">
+          <span class="dot" id="syncDot"></span>
+          <span id="syncLabel">Локально</span>
+        </div>
       </div>
     </header>
 
@@ -323,7 +414,6 @@
       <button class="nav-btn" data-tab="more" onclick="switchTab('more')">Ещё</button>
     </nav>
 
-    <!-- НЕДЕЛЯ -->
     <section id="tab-week" class="tab-section active">
       <div class="section-head">
         <div class="week-controls">
@@ -337,7 +427,6 @@
       <div class="days-grid" id="daysGrid"></div>
     </section>
 
-    <!-- ИДЕИ -->
     <section id="tab-ideas" class="tab-section">
       <div class="card">
         <h3 class="section-title" style="margin-bottom: 12px;">Новая идея</h3>
@@ -370,11 +459,9 @@
         <button class="btn btn-sm" onclick="setIdeaFilter('stories')">Сторис</button>
         <button class="btn btn-sm" onclick="setIdeaFilter('tg')">Telegram</button>
       </div>
-
       <div id="ideasList"></div>
     </section>
 
-    <!-- СЦЕНАРИИ -->
     <section id="tab-scripts" class="tab-section">
       <div class="section-head">
         <h2 class="section-title">Сценарии и прогревы</h2>
@@ -422,8 +509,6 @@
         </div>
       </div>
     </section>
-
-    <!-- ЦИФРЫ -->
     <section id="tab-metrics" class="tab-section">
       <div class="stats-summary">
         <div class="stat-box">
@@ -479,7 +564,6 @@
       </div>
     </section>
 
-    <!-- ЕЩЁ -->
     <section id="tab-more" class="tab-section">
       <div class="card">
         <h3 class="section-title" style="margin-bottom: 8px;">Облачная синхронизация (Supabase)</h3>
@@ -491,7 +575,7 @@
             <label>Код синхронизации</label>
             <input type="text" id="syncCodeInput" placeholder="Например: Gaa@2016" />
           </div>
-          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <div>
             <button class="btn btn-primary" onclick="saveSyncCode()">Подключить код</button>
           </div>
         </div>
@@ -519,7 +603,6 @@
     </section>
   </div>
 
-   <!-- МОДАЛЬНОЕ ОКНО ПЛАНА -->
   <div class="modal-backdrop" id="planModal">
     <div class="modal">
       <div class="modal-head">
@@ -552,10 +635,15 @@
 
   <div class="toast" id="toast"></div>
   <script>
-    const SUPABASE_URL = 'https://viqdjiqivjgshukmwkbx.supabase.co' + '/rest/v1/content_hq';
+    const SUPABASE_URL = 'https://' + 'viqdjiqivjgshukmwkbx' + '.supabase.co/rest/v1/content_hq';
     const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZpcWRqaXFpdmpnc2h1a213a2J4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxODc5NTQsImV4cCI6MjExMTc2Mzk1NH0.NxxPZ-5bZqMNIwS4Yi0qgGG8qA0r89KKNnDiaj-vqsQ';
     const STORAGE_KEY = 'content_hq_state_v1';
     const SYNC_CODE_KEY = 'content_hq_sync_code';
+
+    const AUTH_HEADERS = {
+      'apikey': SUPABASE_KEY,
+      'Authorization': 'Bearer ' + SUPABASE_KEY
+    };
 
     let state = { plans: [], ideas: [], scripts: [], metrics: [], updatedAt: 0 };
     let weekOffset = 0;
@@ -569,6 +657,13 @@
       stories: { text: 'Сторис', cls: 'b-stories' },
       tg: { text: 'Telegram', cls: 'b-tg' }
     };
+
+    function setTheme(name) {
+      if (name) document.body.setAttribute('data-theme', name);
+      else document.body.removeAttribute('data-theme');
+      localStorage.setItem('content_hq_theme', name || '');
+    }
+    setTheme(localStorage.getItem('content_hq_theme') || '');
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -613,7 +708,7 @@
       try {
         const res = await fetch(SUPABASE_URL, {
           method: 'POST',
-          headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+          headers: { ...AUTH_HEADERS, 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates,return=minimal' },
           body: JSON.stringify({ sync_code: code, data: state, updated_at: new Date().toISOString() })
         });
         if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -624,7 +719,6 @@
         if (manual) showToast('Нет связи с облаком, сохранено локально');
       }
     }
-
     async function pullFromCloud(manual = false) {
       const code = (localStorage.getItem(SYNC_CODE_KEY) || '').trim();
       if (!code) { if (manual) showToast('Сначала укажите код синхронизации'); return; }
@@ -632,7 +726,7 @@
       try {
         const res = await fetch(`${SUPABASE_URL}?sync_code=eq.${encodeURIComponent(code)}&select=data`, {
           method: 'GET',
-          headers: { 'apikey': SUPABASE_KEY, 'Accept': 'application/json' }
+          headers: { ...AUTH_HEADERS, 'Accept': 'application/json' }
         });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const rows = await res.json();
@@ -659,7 +753,7 @@
       const diag = document.getElementById('cloudDiag');
       diag.textContent = 'Проверка соединения...';
       try {
-        const res = await fetch(`${SUPABASE_URL}?limit=1`, { method: 'GET', headers: { 'apikey': SUPABASE_KEY } });
+        const res = await fetch(`${SUPABASE_URL}?limit=1`, { method: 'GET', headers: AUTH_HEADERS });
         if (res.ok) {
           diag.textContent = 'Соединение успешно (HTTP ' + res.status + '). Таблица content_hq доступна.';
           diag.style.color = 'var(--ok)';
