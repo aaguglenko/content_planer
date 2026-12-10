@@ -1038,6 +1038,42 @@
     if (localStorage.getItem(SYNC_CODE_KEY)) {
       pullFromCloud(false);
     }
+    // Генерация красивой PNG-иконки для экрана Домой (iOS / Android)
+    (function generateAppIcon() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      const grad = ctx.createLinearGradient(0, 0, 512, 512);
+      grad.addColorStop(0, '#D46572');
+      grad.addColorStop(1, '#9E6CEB');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 512, 512);
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.roundRect(44, 44, 424, 424, 88);
+      ctx.stroke();
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 190px Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('КШ', 250, 275);
+
+      ctx.fillStyle = '#FDE68A';
+      ctx.beginPath();
+      ctx.arc(385, 130, 22, 0, Math.PI * 2);
+      ctx.fill();
+
+      const pngUrl = canvas.toDataURL('image/png');
+      document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]').forEach(el => {
+        el.href = pngUrl;
+      });
+    })();
+
   </script>
 </body>
 </html>
