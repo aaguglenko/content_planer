@@ -422,7 +422,10 @@
       border-radius: var(--radius);
       margin-bottom: 10px;
       box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: border-color 0.15s;
     }
+    .idea-item:hover { border-color: var(--accent); }
 
     .script-layout { display: grid; grid-template-columns: 260px 1fr; gap: 14px; }
     @media (max-width: 720px) { .script-layout { grid-template-columns: 1fr; } }
@@ -558,7 +561,7 @@
 
     <section id="tab-ideas" class="tab-section">
       <div class="card">
-        <h3 class="section-title" style="margin-bottom: 12px;">Новая идея</h3>
+        <h3 class="section-title" id="ideaFormTitle" style="margin-bottom: 12px;">Новая идея</h3>
         <div class="form-grid">
           <div>
             <label>Заголовок / суть идеи</label>
@@ -585,7 +588,10 @@
           <label>Заметки и тезисы</label>
           <textarea id="ideaNoteInput" rows="2" placeholder="Ключевые мысли, референсы..."></textarea>
         </div>
-        <button class="btn btn-primary" onclick="addIdea()">Сохранить идею</button>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="btn btn-primary" id="ideaSaveBtn" onclick="addIdea()">Сохранить идею</button>
+          <button class="btn" id="ideaCancelBtn" onclick="cancelEditIdea()" style="display: none;">Отмена</button>
+        </div>
       </div>
 
       <div class="filter-bar" id="ideaFilterBar">
@@ -657,6 +663,8 @@
     </section>
 
     <section id="tab-metrics" class="tab-section">
+      <div class="filter-bar" id="metricsChannelFilterBar"></div>
+
       <div class="stats-summary">
         <div class="stat-box">
           <div class="stat-label">Подписчики (последний замер)</div>
@@ -680,6 +688,10 @@
             <input type="date" id="mDate" />
           </div>
           <div>
+            <label>Канал / сообщество</label>
+            <select id="mChannel"></select>
+          </div>
+          <div>
             <label>Подписчики</label>
             <input type="number" id="mFollowers" placeholder="1250" />
           </div>
@@ -700,6 +712,7 @@
           <thead>
             <tr>
               <th>Дата</th>
+              <th>Канал</th>
               <th>Подписчики</th>
               <th>Охваты</th>
               <th>Заявки</th>
@@ -715,7 +728,7 @@
       <div class="card">
         <h3 class="section-title" style="margin-bottom: 8px;">Мои каналы и сообщества</h3>
         <p style="font-size: 13px; color: var(--muted); margin-top: 0;">
-          Добавьте ваши реальные каналы в Telegram, группы ВКонтакте, Дзен или аккаунты, чтобы выбирать их в плане и фильтровать расписание.
+          Добавьте ваши реальные каналы в Telegram, группы ВКонтакте, Дзен или аккаунты, чтобы выбирать их в плане, идеях и цифрах.
         </p>
         <div class="form-grid">
           <div>
@@ -833,8 +846,10 @@
     let planFilter = 'all';
     let channelFilter = 'all';
     let ideaFilter = 'all';
+    let metricChannelFilter = 'all';
     let activeScriptId = null;
     let editingPlanId = null;
+    let editingIdeaId = null;
     let pushTimer = null;
 
     const FORMAT_LABELS = {
@@ -998,6 +1013,7 @@
     function deleteChannel(id) {
       state.channels = state.channels.filter(c => c.id !== id);
       if (channelFilter === id) channelFilter = 'all';
+      if (metricChannelFilter === id) metricChannelFilter = 'all';
       saveState();
     }
 
@@ -1027,7 +1043,7 @@
         return `<option value="${ch.id}">${fmt.text}: ${escapeHtml(ch.name)}</option>`;
       }).join('');
 
-      ['pChannel', 'ideaChannelInput', 'scChannel'].forEach(selId => {
+      ['pChannel', 'ideaChannelInput', 'scChannel', 'mChannel'].forEach(selId => {
         const el = document.getElementById(selId);
         if (el) {
           const prev = el.value;
@@ -1278,11 +1294,48 @@
       const channelId = document.getElementById('ideaChannelInput').value;
       const note = document.getElementById('ideaNoteInput').value.trim();
       if (!title) { showToast('Введите заголовок идеи'); return; }
-      state.ideas.unshift({ id: 'i_' + Date.now(), title, format, channelId, note });
+
+      if (editingIdeaId) {
+        const existing = state.ideas.find(i => i.id === editingIdeaId);
+        if (existing) {
+          existing.title = title;
+          existing.format = format;
+          existing.channelId = channelId;
+          existing.note = note;
+        }
+        cancelEditIdea();
+        saveState();
+        showToast('Идея обновлена');
+      } else {
+        state.ideas.unshift({ id: 'i_' + Date.now(), title, format, channelId, note });
+        document.getElementById('ideaTitleInput').value = '';
+        document.getElementById('ideaNoteInput').value = '';
+        saveState();
+        showToast('Идея сохранена');
+      }
+    }
+
+    function editIdea(id) {
+      const idea = state.ideas.find(i => i.id === id);
+      if (!idea) return;
+      editingIdeaId = id;
+      document.getElementById('ideaFormTitle').textContent = 'Редактировать идею';
+      document.getElementById('ideaSaveBtn').textContent = 'Сохранить изменения';
+      document.getElementById('ideaCancelBtn').style.display = 'inline-flex';
+      document.getElementById('ideaTitleInput').value = idea.title;
+      document.getElementById('ideaTagInput').value = idea.format;
+      document.getElementById('ideaChannelInput').value = idea.channelId || '';
+      document.getElementById('ideaNoteInput').value = idea.note || '';
+      document.getElementById('tab-ideas').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function cancelEditIdea() {
+      editingIdeaId = null;
+      document.getElementById('ideaFormTitle').textContent = 'Новая идея';
+      document.getElementById('ideaSaveBtn').textContent = 'Сохранить идею';
+      document.getElementById('ideaCancelBtn').style.display = 'none';
       document.getElementById('ideaTitleInput').value = '';
       document.getElementById('ideaNoteInput').value = '';
-      saveState();
-      showToast('Идея сохранена');
     }
 
     function setIdeaFilter(f) {
@@ -1301,6 +1354,7 @@
     }
 
     function deleteIdea(id) {
+      if (editingIdeaId === id) cancelEditIdea();
       state.ideas = state.ideas.filter(i => i.id !== id);
       saveState();
     }
@@ -1316,7 +1370,7 @@
         const fmt = FORMAT_LABELS[idea.format] || FORMAT_LABELS.post;
         const chName = getChannelName(idea.channelId);
         return `
-          <div class="idea-item">
+          <div class="idea-item" onclick="editIdea('${idea.id}')">
             <div style="flex: 1;">
               <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
                 <span class="badge ${fmt.cls}">${fmt.text}</span>
@@ -1326,8 +1380,8 @@
               ${idea.note ? `<div style="font-size: 13px; color: var(--muted); margin-top: 4px;">${escapeHtml(idea.note)}</div>` : ''}
             </div>
             <div style="display: flex; flex-direction: column; gap: 6px;">
-              <button class="btn btn-sm btn-primary" onclick="moveIdeaToWeek('${idea.id}')">В неделю</button>
-              <button class="btn btn-sm" onclick="deleteIdea('${idea.id}')">Удалить</button>
+              <button class="btn btn-sm btn-primary" onclick="event.stopPropagation(); moveIdeaToWeek('${idea.id}')">В неделю</button>
+              <button class="btn btn-sm" onclick="event.stopPropagation(); deleteIdea('${idea.id}')">Удалить</button>
             </div>
           </div>
         `;
@@ -1397,13 +1451,19 @@
       }
     }
 
-    // ЦИФРЫ
+    // ЦИФРЫ ПО КАНАЛАМ
+    function setMetricChannelFilter(chId) {
+      metricChannelFilter = chId;
+      renderMetrics();
+    }
+
     function addMetric() {
       const date = document.getElementById('mDate').value || toIsoDate(new Date());
+      const channelId = document.getElementById('mChannel').value;
       const followers = Number(document.getElementById('mFollowers').value) || 0;
       const reach = Number(document.getElementById('mReach').value) || 0;
       const leads = Number(document.getElementById('mLeads').value) || 0;
-      state.metrics.unshift({ id: 'm_' + Date.now(), date, followers, reach, leads });
+      state.metrics.unshift({ id: 'm_' + Date.now(), date, channelId, followers, reach, leads });
       state.metrics.sort((a, b) => b.date.localeCompare(a.date));
       document.getElementById('mFollowers').value = '';
       document.getElementById('mReach').value = '';
@@ -1415,28 +1475,51 @@
     function deleteMetric(id) { state.metrics = state.metrics.filter(m => m.id !== id); saveState(); }
 
     function renderMetrics() {
+      const chBar = document.getElementById('metricsChannelFilterBar');
+      if (chBar) {
+        if (!state.channels.length) {
+          chBar.style.display = 'none';
+        } else {
+          chBar.style.display = 'flex';
+          const allBtn = `<button class="btn btn-sm ${metricChannelFilter === 'all' ? 'filter-active' : ''}" onclick="setMetricChannelFilter('all')">Все каналы</button>`;
+          const btns = state.channels.map(ch =>
+            `<button class="btn btn-sm ${metricChannelFilter === ch.id ? 'filter-active' : ''}" onclick="setMetricChannelFilter('${ch.id}')">${escapeHtml(ch.name)}</button>`
+          ).join('');
+          chBar.innerHTML = allBtn + btns;
+        }
+      }
+
+      const list = metricChannelFilter === 'all'
+        ? state.metrics
+        : state.metrics.filter(m => m.channelId === metricChannelFilter);
+
       const tbody = document.getElementById('metricsTableBody');
-      if (!state.metrics.length) {
-        tbody.innerHTML = `<tr><td colspan="5" style="color: var(--muted); text-align: center;">Замеров пока нет</td></tr>`;
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="color: var(--muted); text-align: center;">Замеров пока нет</td></tr>`;
         document.getElementById('statFollowers').textContent = '—';
         document.getElementById('statReach').textContent = '—';
         document.getElementById('statLeads').textContent = '0';
         return;
       }
-      document.getElementById('statFollowers').textContent = state.metrics[0].followers.toLocaleString('ru-RU');
-      const avgReach = Math.round(state.metrics.reduce((s, m) => s + m.reach, 0) / state.metrics.length);
-      document.getElementById('statReach').textContent = avgReach.toLocaleString('ru-RU');
-      document.getElementById('statLeads').textContent = state.metrics.reduce((s, m) => s + m.leads, 0).toLocaleString('ru-RU');
 
-      tbody.innerHTML = state.metrics.map(m => `
-        <tr>
-          <td>${m.date}</td>
-          <td>${m.followers.toLocaleString('ru-RU')}</td>
-          <td>${m.reach.toLocaleString('ru-RU')}</td>
-          <td>${m.leads}</td>
-          <td><button class="btn btn-sm" onclick="deleteMetric('${m.id}')">✕</button></td>
-        </tr>
-      `).join('');
+      document.getElementById('statFollowers').textContent = list[0].followers.toLocaleString('ru-RU');
+      const avgReach = Math.round(list.reduce((s, m) => s + m.reach, 0) / list.length);
+      document.getElementById('statReach').textContent = avgReach.toLocaleString('ru-RU');
+      document.getElementById('statLeads').textContent = list.reduce((s, m) => s + m.leads, 0).toLocaleString('ru-RU');
+
+      tbody.innerHTML = list.map(m => {
+        const chName = getChannelName(m.channelId) || '—';
+        return `
+          <tr>
+            <td>${m.date}</td>
+            <td><span class="channel-tag">${escapeHtml(chName)}</span></td>
+            <td>${m.followers.toLocaleString('ru-RU')}</td>
+            <td>${m.reach.toLocaleString('ru-RU')}</td>
+            <td>${m.leads}</td>
+            <td><button class="btn btn-sm" onclick="deleteMetric('${m.id}')">✕</button></td>
+          </tr>
+        `;
+      }).join('');
     }
 
     // ГЕНЕРАЦИЯ ИКОНКИ PNG И БЭКАП JSON
